@@ -1,8 +1,11 @@
 # Discount Engine and Surplus Predictor Integration Interface
 
-**Status: not integrated yet.** Task 002 and Task 003 live in separate packages.
-The discount engine does not call the surplus predictor, and no API endpoint is
-implemented. This document gives the exact interface for future integration.
+**Status: implemented in Task 004.** The integration layer is in
+`training/surplus_discount_service/`, and the endpoint is
+`POST /api/v1/surplus-discount/recommend`. Task 002 and Task 003 still work as
+standalone packages. This document records the interface between them. See
+[integrated_pipeline_methodology.md](integrated_pipeline_methodology.md) for the
+implemented data flow and [api_usage.md](api_usage.md) for the endpoint.
 
 ## 1. Surplus predictor output (Task 002)
 
@@ -28,13 +31,13 @@ One forecast row maps to one discount request.
 | `historical_demand` | `historical_demand`. |
 | `observation_time` | `observation_time` if needed (optional). |
 | `closing_time` | `closing_time` if needed (optional). |
-| `recent_sales_velocity` | **Not in the Task 002 schema.** The future adapter must get recent units per hour from the merchant or POS. See section 3. |
+| `recent_sales_velocity` | **Not in the Task 002 schema.** The adapter gets recent units per hour from the merchant input. See section 3. |
 | `max_discount_percent` | Merchant configuration. Not in the Task 002 dataset. |
 | `minimum_selling_price` | Merchant configuration. Not in the Task 002 dataset. Optional. |
 
 ## 3. Required adapter inputs
 
-Two inputs are missing from Task 002 and must be supplied by the future API or
+Two inputs are missing from Task 002 and must be supplied by the API request or
 merchant UI:
 
 1. `recent_sales_velocity`: recent units sold per hour at observation time. Use
@@ -55,30 +58,18 @@ use it for real shops without confirming the selling window.
 - `current_remaining_quantity` is observed stock on the shelf at observation
   time.
 - Never add the two values.
-- The engine rejects a predicted surplus above `current_remaining_quantity`. A
-  future adapter must pass the raw model forecast. If the forecast exceeds
-  observed stock, treat that as a model inconsistency and show an error or
-  warning; do not silently subtract or double count stock.
+- The engine rejects a predicted surplus above `current_remaining_quantity`. The
+  adapter passes the raw model forecast. If the forecast exceeds observed stock,
+  it treats that as a model inconsistency and returns an explicit error; it does
+  not silently subtract or double count stock.
 
-## 5. Example future adapter call (not implemented)
+## 5. Implemented adapter
 
-```python
-prediction = float(predict_surplus(model, feature_row_df)[0])
-request = {
-    "product_id": row["product_id"],
-    "category": row["category"],
-    "original_price": row["price_pkr"],
-    "predicted_surplus_quantity": prediction,
-    "current_remaining_quantity": row["remaining_quantity_at_observation"],
-    "prepared_quantity": row["prepared_quantity"],
-    "minutes_until_closing": int(row["minutes_until_closing"]),
-    "historical_demand": row["historical_demand"],
-    "recent_sales_velocity": merchant_or_pos_velocity,
-    "max_discount_percent": merchant_max_discount,
-    "minimum_selling_price": merchant_min_price_floor,
-}
-output = recommend_discount(request)
-```
+`SurplusDiscountService.recommend(...)` in
+`training/surplus_discount_service/service.py` performs the mapping shown above.
+It validates the merchant observation, calls `predict_surplus`, checks the
+prediction against current remaining stock, builds `RecommendationInput` and calls
+`recommend_discount`. The API route calls this service.
 
-`merchant_or_pos_velocity`, `merchant_max_discount` and
-`merchant_min_price_floor` are required adapter inputs, not model outputs.
+`recent_sales_velocity`, `max_discount_percent` and `minimum_selling_price` are
+merchant input fields, not model outputs.

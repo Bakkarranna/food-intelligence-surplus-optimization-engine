@@ -28,6 +28,7 @@ class Settings:
     app_version: str = "0.1.0"
     log_level: str = "INFO"
     model_dir: str = "artifacts/models"
+    surplus_model_version: str = "v1"
     max_upload_bytes: int = 5 * 1024 * 1024  # 5 MB
 
 
@@ -39,5 +40,6 @@ def get_settings() -> Settings:
         app_version=os.getenv("APP_VERSION", "0.1.0"),
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
         model_dir=os.getenv("MODEL_DIR", "artifacts/models"),
+        surplus_model_version=os.getenv("SURPLUS_MODEL_VERSION", "v1"),
         max_upload_bytes=_int_env("MAX_UPLOAD_BYTES", 5 * 1024 * 1024),
     )

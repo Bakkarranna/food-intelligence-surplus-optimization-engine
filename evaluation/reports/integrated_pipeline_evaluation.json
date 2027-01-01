@@ -1,0 +1,293 @@
+{
+  "data_source": "synthetic_simulation",
+  "data_notice": "Synthetic scenarios and synthetic-trained model - demonstration only. Not real restaurant data and not evidence of real-world performance.",
+  "created_at": "2027-01-01T10:57:09.687981+00:00",
+  "seed": 42,
+  "scenario_count": 160,
+  "scenario_profiles": [
+    "high_demand",
+    "low_demand",
+    "high_surplus",
+    "low_surplus",
+    "near_closing",
+    "early_window",
+    "price_floor_restricted",
+    "sold_out"
+  ],
+  "scenario_profile_counts": {
+    "high_demand": 20,
+    "low_demand": 20,
+    "high_surplus": 20,
+    "low_surplus": 20,
+    "near_closing": 20,
+    "early_window": 20,
+    "price_floor_restricted": 20,
+    "sold_out": 20
+  },
+  "model": {
+    "model_name": "surplus_predictor",
+    "model_version": "v1",
+    "selected_model": "random_forest",
+    "target_column": "final_leftover_quantity",
+    "data_source": "synthetic",
+    "data_notice": "Synthetic data - demonstration only. Not real-world validation.",
+    "artifact_path": "D:\\Downloads\\food-intelligence-surplus-optimization-engine\\artifacts\\models\\surplus\\v1\\model.joblib"
+  },
+  "pipeline": {
+    "steps": [
+      "Validate merchant observation",
+      "Build Task 002 feature row",
+      "Predict final_leftover_quantity with Task 002 model",
+      "Validate predicted surplus against current remaining stock",
+      "Map prediction and merchant fields to Task 003 RecommendationInput",
+      "Run Task 003 rule-based discount engine",
+      "Return combined response"
+    ],
+    "recommendation_factor_weights": {
+      "surplus_pressure": 0.45,
+      "time_urgency": 0.2,
+      "historical_demand_softness": 0.2,
+      "sales_velocity_gap": 0.15
+    }
+  },
+  "pipeline_results": {
+    "successful_requests": 140,
+    "contradictory_predictions": 20,
+    "other_prediction_errors": 0,
+    "success_rate": 0.875,
+    "prediction_mean_units": 17.61,
+    "prediction_min_units": 0.0146,
+    "prediction_max_units": 69.128,
+    "recommendation_mean_discount_percent": 14.195,
+    "recommendation_min_discount_percent": 0.0,
+    "recommendation_max_discount_percent": 38.5,
+    "discounted_price_min": 23.17,
+    "discounted_price_max": 573.3,
+    "total_warnings": 20,
+    "merchant_floor_applicable_scenarios": 51,
+    "price_floor_violations": 0,
+    "price_floor_binding_scenarios": 14,
+    "max_discount_violations": 0,
+    "price_formula_violations": 0
+  },
+  "component_comparison": {
+    "description": "Integrated service output compared with direct calls to the standalone Task 002 predictor and Task 003 recommender on the same inputs.",
+    "successful_requests_compared": 140,
+    "prediction_mismatches": 0,
+    "recommendation_mismatches": 0
+  },
+  "failure_cases": {
+    "contradictory_prediction_count": 20,
+    "other_prediction_error_count": 0,
+    "examples": [
+      {
+        "scenario_id": "S00008",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.0576 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      },
+      {
+        "scenario_id": "S00016",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.1173 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      },
+      {
+        "scenario_id": "S00024",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.1029 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      },
+      {
+        "scenario_id": "S00032",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.0466 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      },
+      {
+        "scenario_id": "S00040",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.1433 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      },
+      {
+        "scenario_id": "S00048",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.0292 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      },
+      {
+        "scenario_id": "S00056",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.0627 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      },
+      {
+        "scenario_id": "S00064",
+        "profile": "sold_out",
+        "error_type": "ContradictoryPredictionError",
+        "error": "Predicted surplus 0.0575 exceeds current remaining stock 0.0000. Do not add predicted surplus to remaining stock; check the model artifact and observation inputs."
+      }
+    ],
+    "note": "Contradictory predictions are not clipped. The service returns an explicit validation error when predicted surplus exceeds current remaining stock."
+  },
+  "invalid_input_checks": {
+    "case_count": 15,
+    "all_rejected": true,
+    "cases": [
+      {
+        "case": "negative_remaining",
+        "rejected": true,
+        "error": "Invalid merchant observation: current_remaining_quantity: Input should be greater than or equal to 0"
+      },
+      {
+        "case": "negative_prepared",
+        "rejected": true,
+        "error": "Invalid merchant observation: prepared_quantity: Input should be greater than or equal to 1"
+      },
+      {
+        "case": "remaining_above_prepared",
+        "rejected": true,
+        "error": "Invalid merchant observation: input: Value error, current_remaining_quantity cannot exceed prepared_quantity"
+      },
+      {
+        "case": "negative_price",
+        "rejected": true,
+        "error": "Invalid merchant observation: original_price: Input should be greater than 0"
+      },
+      {
+        "case": "zero_price",
+        "rejected": true,
+        "error": "Invalid merchant observation: original_price: Input should be greater than 0"
+      },
+      {
+        "case": "negative_demand",
+        "rejected": true,
+        "error": "Invalid merchant observation: historical_demand: Input should be greater than or equal to 0"
+      },
+      {
+        "case": "negative_velocity",
+        "rejected": true,
+        "error": "Invalid merchant observation: recent_sales_velocity: Input should be greater than or equal to 0"
+      },
+      {
+        "case": "max_discount_above_100",
+        "rejected": true,
+        "error": "Invalid merchant observation: max_discount_percent: Input should be less than or equal to 100"
+      },
+      {
+        "case": "negative_max_discount",
+        "rejected": true,
+        "error": "Invalid merchant observation: max_discount_percent: Input should be greater than or equal to 0"
+      },
+      {
+        "case": "floor_above_price",
+        "rejected": true,
+        "error": "Invalid merchant observation: input: Value error, minimum_selling_price cannot exceed original_price"
+      },
+      {
+        "case": "negative_minimum_price",
+        "rejected": true,
+        "error": "Invalid merchant observation: minimum_selling_price: Input should be greater than or equal to 0"
+      },
+      {
+        "case": "time_mismatch",
+        "rejected": true,
+        "error": "Invalid merchant observation: input: Value error, minutes_until_closing does not match observation_time and closing_time"
+      },
+      {
+        "case": "invalid_time_format",
+        "rejected": true,
+        "error": "Invalid merchant observation: closing_time: String should match pattern '^([01]\\d|2[0-3]):[0-5]\\d$'"
+      },
+      {
+        "case": "missing_product_id",
+        "rejected": true,
+        "error": "Invalid merchant observation: product_id: Field required"
+      },
+      {
+        "case": "extra_target_field",
+        "rejected": true,
+        "error": "Invalid merchant observation: final_leftover_quantity: Extra inputs are not permitted"
+      }
+    ]
+  },
+  "reproducibility": {
+    "checked_requests": 25,
+    "prediction_tolerance": 1e-09,
+    "prediction_mismatches_beyond_tolerance": 0,
+    "recommendation_mismatches": 0,
+    "exact_serialization_mismatches": 13,
+    "reproducible": true,
+    "note": "The Random Forest artifact uses n_jobs=-1. Repeated predictions can differ by about 1e-14 from tree-sum order. Recommendations are identical."
+  },
+  "execution_time_ms": {
+    "all_requests": {
+      "count": 160,
+      "total_ms": 39181.524,
+      "mean_ms": 244.885,
+      "median_ms": 197.38,
+      "p95_ms": 412.886,
+      "max_ms": 981.271
+    },
+    "successful_requests": {
+      "count": 140,
+      "total_ms": 35139.968,
+      "mean_ms": 251.0,
+      "median_ms": 200.086,
+      "p95_ms": 414.741,
+      "max_ms": 981.271
+    },
+    "note": "Measured on the local Windows machine for service calls including model prediction and recommendation. Latency varies by machine and load."
+  },
+  "example_outputs": [
+    {
+      "scenario_id": "S00001",
+      "profile": "high_demand",
+      "predicted_surplus_quantity": 15.97476972101973,
+      "recommended_discount_percent": 16.3,
+      "discounted_price": 50.22,
+      "warnings": []
+    },
+    {
+      "scenario_id": "S00002",
+      "profile": "low_demand",
+      "predicted_surplus_quantity": 7.534532532282534,
+      "recommended_discount_percent": 31.6,
+      "discounted_price": 61.56,
+      "warnings": []
+    },
+    {
+      "scenario_id": "S00003",
+      "profile": "high_surplus",
+      "predicted_surplus_quantity": 19.906978003477995,
+      "recommended_discount_percent": 19.5,
+      "discounted_price": 96.6,
+      "warnings": []
+    },
+    {
+      "scenario_id": "S00004",
+      "profile": "low_surplus",
+      "predicted_surplus_quantity": 0.8028571428571428,
+      "recommended_discount_percent": 11.3,
+      "discounted_price": 106.44,
+      "warnings": []
+    },
+    {
+      "scenario_id": "S00005",
+      "profile": "near_closing",
+      "predicted_surplus_quantity": 13.080908850408855,
+      "recommended_discount_percent": 14.8,
+      "discounted_price": 127.8,
+      "warnings": [
+        "The price floor PKR 127.77 limited the discount to 14.82%."
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic scenarios and synthetic-trained model only.",
+    "Not validated in real restaurants.",
+    "Revenue and profit are not evaluated here.",
+    "Prediction contradictions are reported as failures, not hidden or clipped."
+  ]
+}
