@@ -1,0 +1,476 @@
+{
+  "data_source": "synthetic",
+  "data_notice": "Synthetic data - demonstration only. Not real-world validation.",
+  "purpose": "Stability check only. The official held-out test result stays in evaluation/reports/surplus_experiment.json and is not changed or used here.",
+  "test_dates_scored_here": false,
+  "excluded_test_dates": {
+    "first": "2025-06-04",
+    "last": "2025-07-01"
+  },
+  "repeated_seed_validation": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "model_seed": "same as data seed",
+    "split": "chronological 70/15/15; validation part scored only",
+    "baseline_reference": "full history, last-week row only (strictly past)",
+    "summary": {
+      "baseline_same_weekday_last_week": {
+        "runs": 5,
+        "mae_mean": 9.0656,
+        "mae_std": 0.4526,
+        "mae_min": 8.569,
+        "mae_max": 9.5236,
+        "mae_range": 0.9546,
+        "rmse_mean": 13.2969,
+        "r2_mean": -0.4914
+      },
+      "analytical_progress_inverse": {
+        "runs": 5,
+        "mae_mean": 2.2626,
+        "mae_std": 0.0345,
+        "mae_min": 2.2267,
+        "mae_max": 2.3038,
+        "mae_range": 0.0771,
+        "rmse_mean": 3.172,
+        "r2_mean": 0.9136
+      },
+      "linear_regression": {
+        "runs": 5,
+        "mae_mean": 2.9784,
+        "mae_std": 0.0878,
+        "mae_min": 2.8329,
+        "mae_max": 3.0595,
+        "mae_range": 0.2266,
+        "rmse_mean": 4.4566,
+        "r2_mean": 0.8315
+      },
+      "random_forest": {
+        "runs": 5,
+        "mae_mean": 2.325,
+        "mae_std": 0.039,
+        "mae_min": 2.2608,
+        "mae_max": 2.3548,
+        "mae_range": 0.094,
+        "rmse_mean": 3.377,
+        "r2_mean": 0.9035
+      },
+      "xgboost": {
+        "runs": 5,
+        "mae_mean": 2.3068,
+        "mae_std": 0.0379,
+        "mae_min": 2.258,
+        "mae_max": 2.3558,
+        "mae_range": 0.0978,
+        "rmse_mean": 3.3598,
+        "r2_mean": 0.9043
+      }
+    },
+    "metrics_by_seed": {
+      "42": {
+        "analytical_progress_inverse": {
+          "mae": 2.2267,
+          "rmse": 3.1298,
+          "r2": 0.9176,
+          "row_count": 1188
+        },
+        "baseline_same_weekday_last_week": {
+          "mae": 9.5236,
+          "rmse": 13.7015,
+          "r2": -0.5784,
+          "row_count": 1188
+        },
+        "linear_regression": {
+          "mae": 3.0217,
+          "rmse": 4.5102,
+          "r2": 0.829,
+          "row_count": 1188
+        },
+        "random_forest": {
+          "mae": 2.3489,
+          "rmse": 3.4616,
+          "r2": 0.8993,
+          "row_count": 1188
+        },
+        "xgboost": {
+          "mae": 2.3558,
+          "rmse": 3.5209,
+          "r2": 0.8958,
+          "row_count": 1188
+        }
+      },
+      "43": {
+        "analytical_progress_inverse": {
+          "mae": 2.2271,
+          "rmse": 3.1134,
+          "r2": 0.9371,
+          "row_count": 1188
+        },
+        "baseline_same_weekday_last_week": {
+          "mae": 9.2306,
+          "rmse": 14.0695,
+          "r2": -0.2842,
+          "row_count": 1188
+        },
+        "linear_regression": {
+          "mae": 3.0109,
+          "rmse": 4.6885,
+          "r2": 0.8574,
+          "row_count": 1188
+        },
+        "random_forest": {
+          "mae": 2.3548,
+          "rmse": 3.6165,
+          "r2": 0.9151,
+          "row_count": 1188
+        },
+        "xgboost": {
+          "mae": 2.3118,
+          "rmse": 3.5635,
+          "r2": 0.9176,
+          "row_count": 1188
+        }
+      },
+      "44": {
+        "analytical_progress_inverse": {
+          "mae": 2.2836,
+          "rmse": 3.2103,
+          "r2": 0.9192,
+          "row_count": 1188
+        },
+        "baseline_same_weekday_last_week": {
+          "mae": 9.4074,
+          "rmse": 14.0566,
+          "r2": -0.5482,
+          "row_count": 1188
+        },
+        "linear_regression": {
+          "mae": 3.0595,
+          "rmse": 4.511,
+          "r2": 0.8406,
+          "row_count": 1188
+        },
+        "random_forest": {
+          "mae": 2.3452,
+          "rmse": 3.3485,
+          "r2": 0.9121,
+          "row_count": 1188
+        },
+        "xgboost": {
+          "mae": 2.3258,
+          "rmse": 3.2912,
+          "r2": 0.9151,
+          "row_count": 1188
+        }
+      },
+      "45": {
+        "analytical_progress_inverse": {
+          "mae": 2.3038,
+          "rmse": 3.207,
+          "r2": 0.9,
+          "row_count": 1188
+        },
+        "baseline_same_weekday_last_week": {
+          "mae": 8.5976,
+          "rmse": 12.4839,
+          "r2": -0.5147,
+          "row_count": 1188
+        },
+        "linear_regression": {
+          "mae": 2.8329,
+          "rmse": 4.1626,
+          "r2": 0.8316,
+          "row_count": 1188
+        },
+        "random_forest": {
+          "mae": 2.3155,
+          "rmse": 3.247,
+          "r2": 0.8975,
+          "row_count": 1188
+        },
+        "xgboost": {
+          "mae": 2.2825,
+          "rmse": 3.2175,
+          "r2": 0.8994,
+          "row_count": 1188
+        }
+      },
+      "46": {
+        "analytical_progress_inverse": {
+          "mae": 2.2719,
+          "rmse": 3.1997,
+          "r2": 0.8942,
+          "row_count": 1188
+        },
+        "baseline_same_weekday_last_week": {
+          "mae": 8.569,
+          "rmse": 12.1729,
+          "r2": -0.5314,
+          "row_count": 1188
+        },
+        "linear_regression": {
+          "mae": 2.9672,
+          "rmse": 4.4107,
+          "r2": 0.7989,
+          "row_count": 1188
+        },
+        "random_forest": {
+          "mae": 2.2608,
+          "rmse": 3.2115,
+          "r2": 0.8934,
+          "row_count": 1188
+        },
+        "xgboost": {
+          "mae": 2.258,
+          "rmse": 3.2057,
+          "r2": 0.8938,
+          "row_count": 1188
+        }
+      }
+    }
+  },
+  "rolling_origin_validation": {
+    "data_seed": 42,
+    "n_folds": 4,
+    "validation_days": 21,
+    "development_end_date": "2025-06-03",
+    "summary": {
+      "baseline_same_weekday_last_week": {
+        "runs": 4,
+        "mae_mean": 8.9784,
+        "mae_std": 0.6077,
+        "mae_min": 8.1061,
+        "mae_max": 9.5152,
+        "mae_range": 1.4091,
+        "rmse_mean": 13.1504,
+        "r2_mean": -0.3747
+      },
+      "analytical_progress_inverse": {
+        "runs": 4,
+        "mae_mean": 2.2511,
+        "mae_std": 0.0523,
+        "mae_min": 2.179,
+        "mae_max": 2.2938,
+        "mae_range": 0.1148,
+        "rmse_mean": 3.132,
+        "r2_mean": 0.9218
+      },
+      "linear_regression": {
+        "runs": 4,
+        "mae_mean": 2.9201,
+        "mae_std": 0.0819,
+        "mae_min": 2.8179,
+        "mae_max": 3.0071,
+        "mae_range": 0.1892,
+        "rmse_mean": 4.3231,
+        "r2_mean": 0.8509
+      },
+      "random_forest": {
+        "runs": 4,
+        "mae_mean": 2.3403,
+        "mae_std": 0.0931,
+        "mae_min": 2.2147,
+        "mae_max": 2.4395,
+        "mae_range": 0.2248,
+        "rmse_mean": 3.4046,
+        "r2_mean": 0.9075
+      },
+      "xgboost": {
+        "runs": 4,
+        "mae_mean": 2.3596,
+        "mae_std": 0.0501,
+        "mae_min": 2.29,
+        "mae_max": 2.408,
+        "mae_range": 0.118,
+        "rmse_mean": 3.4748,
+        "r2_mean": 0.9039
+      }
+    },
+    "folds": [
+      {
+        "fold": 1,
+        "train_dates": [
+          "2025-01-01",
+          "2025-03-11"
+        ],
+        "validation_dates": [
+          "2025-03-12",
+          "2025-04-01"
+        ],
+        "train_rows": 3080,
+        "validation_rows": 924,
+        "metrics": {
+          "analytical_progress_inverse": {
+            "mae": 2.2938,
+            "rmse": 3.1279,
+            "r2": 0.9342,
+            "row_count": 924
+          },
+          "baseline_same_weekday_last_week": {
+            "mae": 9.1818,
+            "rmse": 13.6156,
+            "r2": -0.2471,
+            "row_count": 924
+          },
+          "linear_regression": {
+            "mae": 2.9593,
+            "rmse": 4.2473,
+            "r2": 0.8787,
+            "row_count": 924
+          },
+          "random_forest": {
+            "mae": 2.4395,
+            "rmse": 3.4498,
+            "r2": 0.9199,
+            "row_count": 924
+          },
+          "xgboost": {
+            "mae": 2.408,
+            "rmse": 3.5245,
+            "r2": 0.9164,
+            "row_count": 924
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "train_dates": [
+          "2025-01-01",
+          "2025-04-01"
+        ],
+        "validation_dates": [
+          "2025-04-02",
+          "2025-04-22"
+        ],
+        "train_rows": 4004,
+        "validation_rows": 924,
+        "metrics": {
+          "analytical_progress_inverse": {
+            "mae": 2.2854,
+            "rmse": 3.1801,
+            "r2": 0.9144,
+            "row_count": 924
+          },
+          "baseline_same_weekday_last_week": {
+            "mae": 8.1061,
+            "rmse": 11.9855,
+            "r2": -0.2157,
+            "row_count": 924
+          },
+          "linear_regression": {
+            "mae": 2.8179,
+            "rmse": 4.2754,
+            "r2": 0.8453,
+            "row_count": 924
+          },
+          "random_forest": {
+            "mae": 2.3479,
+            "rmse": 3.4903,
+            "r2": 0.8969,
+            "row_count": 924
+          },
+          "xgboost": {
+            "mae": 2.362,
+            "rmse": 3.4651,
+            "r2": 0.8984,
+            "row_count": 924
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "train_dates": [
+          "2025-01-01",
+          "2025-04-22"
+        ],
+        "validation_dates": [
+          "2025-04-23",
+          "2025-05-13"
+        ],
+        "train_rows": 4928,
+        "validation_rows": 924,
+        "metrics": {
+          "analytical_progress_inverse": {
+            "mae": 2.179,
+            "rmse": 3.0579,
+            "r2": 0.9226,
+            "row_count": 924
+          },
+          "baseline_same_weekday_last_week": {
+            "mae": 9.1104,
+            "rmse": 13.6438,
+            "r2": -0.5401,
+            "row_count": 924
+          },
+          "linear_regression": {
+            "mae": 2.8962,
+            "rmse": 4.3291,
+            "r2": 0.8449,
+            "row_count": 924
+          },
+          "random_forest": {
+            "mae": 2.2147,
+            "rmse": 3.1203,
+            "r2": 0.9194,
+            "row_count": 924
+          },
+          "xgboost": {
+            "mae": 2.29,
+            "rmse": 3.3989,
+            "r2": 0.9044,
+            "row_count": 924
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "train_dates": [
+          "2025-01-01",
+          "2025-05-13"
+        ],
+        "validation_dates": [
+          "2025-05-14",
+          "2025-06-03"
+        ],
+        "train_rows": 5852,
+        "validation_rows": 924,
+        "metrics": {
+          "analytical_progress_inverse": {
+            "mae": 2.2464,
+            "rmse": 3.1622,
+            "r2": 0.9161,
+            "row_count": 924
+          },
+          "baseline_same_weekday_last_week": {
+            "mae": 9.5152,
+            "rmse": 13.3569,
+            "r2": -0.4961,
+            "row_count": 924
+          },
+          "linear_regression": {
+            "mae": 3.0071,
+            "rmse": 4.4404,
+            "r2": 0.8347,
+            "row_count": 924
+          },
+          "random_forest": {
+            "mae": 2.3589,
+            "rmse": 3.5579,
+            "r2": 0.8938,
+            "row_count": 924
+          },
+          "xgboost": {
+            "mae": 2.3782,
+            "rmse": 3.5108,
+            "r2": 0.8966,
+            "row_count": 924
+          }
+        }
+      }
+    ]
+  }
+}

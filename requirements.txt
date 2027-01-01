@@ -14,6 +14,7 @@ pandas>=2.2
 scikit-learn>=1.4
 xgboost>=2.0
 joblib>=1.3
+matplotlib>=3.8  # exploration figures
 
 # Image classification (secondary feature)
 torch>=2.2,<3.0

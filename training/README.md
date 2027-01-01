@@ -2,11 +2,17 @@
 
 Training code lives here and is kept separate from inference in `app/`.
 
-Planned scripts (not implemented yet):
+Implemented scripts:
 
 - `generate_synthetic_surplus_data.py` — build the documented synthetic surplus dataset.
 - `train_surplus_models.py` — train Linear Regression, Random Forest and XGBoost. Select the
-  best model by validation score. Save artifacts with a version and metadata.
+  best model by validation MAE. Save artifacts with a version and metadata.
+- `surplus_predictor/` — package with schema, generator, validation, split, models,
+  experiment runner, validation-only stability checks (`stability.py`) and exploration
+  figures.
+
+Planned scripts (not implemented yet):
+
 - `train_image_classifier.py` — fine-tune MobileNetV2 on a small food image dataset (later).
 
 Rules:
