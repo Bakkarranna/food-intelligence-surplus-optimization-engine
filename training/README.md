@@ -10,6 +10,9 @@ Implemented scripts:
 - `surplus_predictor/` — package with schema, generator, validation, split, models,
   experiment runner, validation-only stability checks (`stability.py`) and exploration
   figures.
+- `evaluate_discount_engine.py` and `discount_recommender/` — explainable rule-based
+  discount engine, merchant constraints, explanation, representative scenarios,
+  synthetic simulation, sensitivity analysis and report writer.
 
 Planned scripts (not implemented yet):
 

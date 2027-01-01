@@ -24,7 +24,7 @@ as a secondary feature.
 | # | Function | Priority | State |
 | --- | --- | --- | --- |
 | 1 | Surplus inventory prediction (Linear Regression, Random Forest, XGBoost; best model chosen by validation score) | Primary | Baseline experiment done on synthetic data; API endpoint not started |
-| 2 | Explainable rule-based discount recommendation | Primary | Not started |
+| 2 | Explainable rule-based discount recommendation | Primary | Engine, constraints, simulation and evaluation done on synthetic scenarios; API endpoint not started |
 | 3 | FastAPI service and Streamlit merchant demo | Supporting | Foundation only (`/health`) |
 | 4 | Testing, golden dataset evaluation, structured logging, reproducible reports | Supporting | Foundation only |
 | 5 | Food image classification (PyTorch MobileNetV2) | Secondary | Not started |
@@ -127,6 +127,23 @@ See [docs/data_dictionary.md](docs/data_dictionary.md),
 [docs/surplus_prediction_experiment.md](docs/surplus_prediction_experiment.md) and
 [docs/surplus_baseline_audit.md](docs/surplus_baseline_audit.md).
 
+## Discount recommendation engine
+
+Rule-based, explainable logic (not a trained model). It uses the upstream predicted
+surplus, observed remaining stock, time to closing, historical demand, recent sales
+velocity and merchant limits.
+
+```bash
+python -m training.discount_recommender.evaluation   # writes evaluation report
+python training/evaluate_discount_engine.py          # same evaluation via script
+python -m training.discount_recommender.evaluation --show-representative
+```
+
+Report: `evaluation/reports/discount_evaluation.json` (synthetic simulation only).
+See [docs/discount_recommendation_methodology.md](docs/discount_recommendation_methodology.md),
+[docs/discount_simulation_assumptions.md](docs/discount_simulation_assumptions.md) and
+[docs/discount_evaluation.md](docs/discount_evaluation.md).
+
 ## Google Colab
 
 Training notebooks will run on Colab (CPU or T4). The saved model artifacts are copied back
@@ -138,4 +155,8 @@ to `artifacts/models/` for local CPU inference. No Colab-specific code is needed
 - [Data strategy and synthetic-data limitations](docs/data_strategy.md)
 - [Model evaluation plan](docs/evaluation_plan.md)
 - [Responsible AI and limitations](docs/responsible_ai.md)
+- [Discount recommendation methodology](docs/discount_recommendation_methodology.md)
+- [Discount simulation assumptions](docs/discount_simulation_assumptions.md)
+- [Discount evaluation report](docs/discount_evaluation.md)
+- [Discount integration interface (planned)](docs/discount_integration_interface.md)
 - [Development roadmap](docs/roadmap.md)

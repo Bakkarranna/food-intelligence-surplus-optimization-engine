@@ -1,0 +1,1939 @@
+{
+  "data_source": "synthetic_simulation",
+  "data_notice": "Synthetic simulation - demonstration only. Not real transaction data and not evidence of real-world sales uplift.",
+  "created_at": "2027-01-01T10:12:56.704705+00:00",
+  "seed": 42,
+  "scenario_count": 3000,
+  "scenario_profiles": [
+    "high_demand",
+    "low_demand",
+    "high_surplus",
+    "low_surplus",
+    "near_closing",
+    "early_window",
+    "price_floor_restricted",
+    "sold_out"
+  ],
+  "scenario_profile_counts": {
+    "high_demand": 375,
+    "low_demand": 375,
+    "high_surplus": 375,
+    "low_surplus": 375,
+    "near_closing": 375,
+    "early_window": 375,
+    "price_floor_restricted": 375,
+    "sold_out": 375
+  },
+  "demand_noise_sigma": 0.25,
+  "strategies": {
+    "intelligent": "intelligent_discount_engine (rule-based, not a trained model)",
+    "baseline": "flat_30_percent discount baseline, bounded by the same merchant maximum discount and price floor"
+  },
+  "engine_factor_weights": {
+    "surplus_pressure": 0.45,
+    "time_urgency": 0.2,
+    "historical_demand_softness": 0.2,
+    "sales_velocity_gap": 0.15
+  },
+  "demand_response_model": {
+    "description": "Realized baseline demand D per scenario is shared by both strategies. A discount d (fraction) multiplies demand by 1 + response_strength * d / (d + saturation_discount).",
+    "response_strength": 0.6,
+    "saturation_discount": 0.25,
+    "baseline_demand_noise_sigma": 0.25,
+    "reference_selling_window_minutes": 480.0,
+    "diminishing_returns": true,
+    "bounded_uplift": true
+  },
+  "metric_definitions": {
+    "available_units": "Sum of current remaining units over all scenarios.",
+    "units_sold": "Sum of simulated units sold over all scenarios.",
+    "unsold_units": "Sum of simulated units left unsold.",
+    "sell_through_rate": "units_sold / available_units (fraction, 0..1).",
+    "sell_through_percent": "100 x sell_through_rate.",
+    "gross_sales_revenue": "units_sold x original_price. Sales value before discount; NOT profit.",
+    "discounted_revenue": "units_sold x discounted_price. Actual sales revenue; costs not modelled, so NOT profit.",
+    "revenue_recovered_from_surplus": "Sum of max(0, units_sold - units_sold_without_discount) x discounted_price. Incremental discounted revenue from otherwise-unsold units; not full-price value and not profit.",
+    "average_discount_percent": "Unweighted mean recommended discount over scenarios with remaining stock > 0 and minutes_until_closing > 0; each such scenario has equal weight.",
+    "revenue_per_available_unit": "discounted_revenue / available_units."
+  },
+  "results": {
+    "intelligent_discount_engine": {
+      "scenario_count": 3000,
+      "scenarios_with_positive_stock": 2625,
+      "available_units": 85377.0,
+      "units_sold": 44965.0,
+      "unsold_units": 40412.0,
+      "incremental_units_sold_vs_no_discount": 4574.0,
+      "sell_through_rate": 0.526664,
+      "sell_through_percent": 52.6664,
+      "gross_sales_revenue": 7334830.0,
+      "discounted_revenue": 6536013.78,
+      "revenue_recovered_from_surplus": 602027.74,
+      "average_discount_percent": 12.713,
+      "average_discount_scenario_count": 2625,
+      "revenue_per_available_unit": 76.5547
+    },
+    "flat_30_baseline": {
+      "scenario_count": 3000,
+      "scenarios_with_positive_stock": 2625,
+      "available_units": 85377.0,
+      "units_sold": 46373.0,
+      "unsold_units": 39004.0,
+      "incremental_units_sold_vs_no_discount": 5982.0,
+      "sell_through_rate": 0.543156,
+      "sell_through_percent": 54.3156,
+      "gross_sales_revenue": 7555400.0,
+      "discounted_revenue": 5758850.84,
+      "revenue_recovered_from_surplus": 708682.27,
+      "average_discount_percent": 23.2567,
+      "average_discount_scenario_count": 2625,
+      "revenue_per_available_unit": 67.452
+    },
+    "difference_intelligent_minus_flat_30": {
+      "units_sold": -1408.0,
+      "unsold_units": 1408.0,
+      "incremental_units_sold_vs_no_discount": -1408.0,
+      "gross_sales_revenue": -220570.0,
+      "discounted_revenue": 777162.94,
+      "revenue_recovered_from_surplus": -106654.53,
+      "average_discount_percent": -10.5437,
+      "revenue_per_available_unit": 9.1027,
+      "sell_through_rate": -0.016492,
+      "sell_through_gap_percentage_points": -1.6492
+    },
+    "by_profile": {
+      "early_window": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 12098.0,
+          "units_sold": 10535.0,
+          "unsold_units": 1563.0,
+          "incremental_units_sold_vs_no_discount": 492.0,
+          "sell_through_rate": 0.870805,
+          "sell_through_percent": 87.0805,
+          "gross_sales_revenue": 1705310.0,
+          "discounted_revenue": 1613915.04,
+          "revenue_recovered_from_surplus": 66478.09,
+          "average_discount_percent": 4.9965,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 133.4035
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 12098.0,
+          "units_sold": 10946.0,
+          "unsold_units": 1152.0,
+          "incremental_units_sold_vs_no_discount": 903.0,
+          "sell_through_rate": 0.904778,
+          "sell_through_percent": 90.4778,
+          "gross_sales_revenue": 1768160.0,
+          "discounted_revenue": 1321261.23,
+          "revenue_recovered_from_surplus": 100117.75,
+          "average_discount_percent": 24.6733,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 109.2132
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -411.0,
+          "unsold_units": 411.0,
+          "incremental_units_sold_vs_no_discount": -411.0,
+          "gross_sales_revenue": -62850.0,
+          "discounted_revenue": 292653.81,
+          "revenue_recovered_from_surplus": -33639.66,
+          "average_discount_percent": -19.6768,
+          "revenue_per_available_unit": 24.1903,
+          "sell_through_rate": -0.033973,
+          "sell_through_gap_percentage_points": -3.3973
+        }
+      },
+      "high_demand": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 17162.0,
+          "units_sold": 10970.0,
+          "unsold_units": 6192.0,
+          "incremental_units_sold_vs_no_discount": 1058.0,
+          "sell_through_rate": 0.639203,
+          "sell_through_percent": 63.9203,
+          "gross_sales_revenue": 1852115.0,
+          "discounted_revenue": 1653675.93,
+          "revenue_recovered_from_surplus": 138064.6,
+          "average_discount_percent": 12.2179,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 96.3568
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 17162.0,
+          "units_sold": 11268.0,
+          "unsold_units": 5894.0,
+          "incremental_units_sold_vs_no_discount": 1356.0,
+          "sell_through_rate": 0.656567,
+          "sell_through_percent": 65.6567,
+          "gross_sales_revenue": 1894805.0,
+          "discounted_revenue": 1428316.69,
+          "revenue_recovered_from_surplus": 154977.26,
+          "average_discount_percent": 24.2912,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 83.2255
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -298.0,
+          "unsold_units": 298.0,
+          "incremental_units_sold_vs_no_discount": -298.0,
+          "gross_sales_revenue": -42690.0,
+          "discounted_revenue": 225359.24,
+          "revenue_recovered_from_surplus": -16912.66,
+          "average_discount_percent": -12.0733,
+          "revenue_per_available_unit": 13.1313,
+          "sell_through_rate": -0.017364,
+          "sell_through_gap_percentage_points": -1.7364
+        }
+      },
+      "high_surplus": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 20992.0,
+          "units_sold": 9383.0,
+          "unsold_units": 11609.0,
+          "incremental_units_sold_vs_no_discount": 1622.0,
+          "sell_through_rate": 0.44698,
+          "sell_through_percent": 44.698,
+          "gross_sales_revenue": 1496780.0,
+          "discounted_revenue": 1232264.65,
+          "revenue_recovered_from_surplus": 207442.03,
+          "average_discount_percent": 18.1544,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 58.7016
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 20992.0,
+          "units_sold": 9703.0,
+          "unsold_units": 11289.0,
+          "incremental_units_sold_vs_no_discount": 1942.0,
+          "sell_through_rate": 0.462224,
+          "sell_through_percent": 46.2224,
+          "gross_sales_revenue": 1546815.0,
+          "discounted_revenue": 1165685.71,
+          "revenue_recovered_from_surplus": 228274.82,
+          "average_discount_percent": 24.0128,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 55.53
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -320.0,
+          "unsold_units": 320.0,
+          "incremental_units_sold_vs_no_discount": -320.0,
+          "gross_sales_revenue": -50035.0,
+          "discounted_revenue": 66578.94,
+          "revenue_recovered_from_surplus": -20832.79,
+          "average_discount_percent": -5.8584,
+          "revenue_per_available_unit": 3.1716,
+          "sell_through_rate": -0.015244,
+          "sell_through_gap_percentage_points": -1.5244
+        }
+      },
+      "low_demand": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 6045.0,
+          "units_sold": 2066.0,
+          "unsold_units": 3979.0,
+          "incremental_units_sold_vs_no_discount": 310.0,
+          "sell_through_rate": 0.34177,
+          "sell_through_percent": 34.177,
+          "gross_sales_revenue": 347660.0,
+          "discounted_revenue": 299117.18,
+          "revenue_recovered_from_surplus": 43889.41,
+          "average_discount_percent": 15.6389,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 49.4818
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 6045.0,
+          "units_sold": 2166.0,
+          "unsold_units": 3879.0,
+          "incremental_units_sold_vs_no_discount": 410.0,
+          "sell_through_rate": 0.358313,
+          "sell_through_percent": 35.8313,
+          "gross_sales_revenue": 362890.0,
+          "discounted_revenue": 275046.5,
+          "revenue_recovered_from_surplus": 50769.63,
+          "average_discount_percent": 23.4816,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 45.4998
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -100.0,
+          "unsold_units": 100.0,
+          "incremental_units_sold_vs_no_discount": -100.0,
+          "gross_sales_revenue": -15230.0,
+          "discounted_revenue": 24070.68,
+          "revenue_recovered_from_surplus": -6880.22,
+          "average_discount_percent": -7.8427,
+          "revenue_per_available_unit": 3.982,
+          "sell_through_rate": -0.016543,
+          "sell_through_gap_percentage_points": -1.6543
+        }
+      },
+      "low_surplus": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 3707.0,
+          "units_sold": 3332.0,
+          "unsold_units": 375.0,
+          "incremental_units_sold_vs_no_discount": 91.0,
+          "sell_through_rate": 0.89884,
+          "sell_through_percent": 89.884,
+          "gross_sales_revenue": 565655.0,
+          "discounted_revenue": 527228.12,
+          "revenue_recovered_from_surplus": 12888.59,
+          "average_discount_percent": 7.0907,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 142.225
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 3707.0,
+          "units_sold": 3365.0,
+          "unsold_units": 342.0,
+          "incremental_units_sold_vs_no_discount": 124.0,
+          "sell_through_rate": 0.907742,
+          "sell_through_percent": 90.7742,
+          "gross_sales_revenue": 571805.0,
+          "discounted_revenue": 435759.59,
+          "revenue_recovered_from_surplus": 15626.77,
+          "average_discount_percent": 23.5933,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 117.5505
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -33.0,
+          "unsold_units": 33.0,
+          "incremental_units_sold_vs_no_discount": -33.0,
+          "gross_sales_revenue": -6150.0,
+          "discounted_revenue": 91468.53,
+          "revenue_recovered_from_surplus": -2738.18,
+          "average_discount_percent": -16.5026,
+          "revenue_per_available_unit": 24.6745,
+          "sell_through_rate": -0.008902,
+          "sell_through_gap_percentage_points": -0.8902
+        }
+      },
+      "near_closing": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 12912.0,
+          "units_sold": 1088.0,
+          "unsold_units": 11824.0,
+          "incremental_units_sold_vs_no_discount": 207.0,
+          "sell_through_rate": 0.084263,
+          "sell_through_percent": 8.4263,
+          "gross_sales_revenue": 185505.0,
+          "discounted_revenue": 146359.22,
+          "revenue_recovered_from_surplus": 26025.23,
+          "average_discount_percent": 20.1328,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 11.3351
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 12912.0,
+          "units_sold": 1123.0,
+          "unsold_units": 11789.0,
+          "incremental_units_sold_vs_no_discount": 242.0,
+          "sell_through_rate": 0.086973,
+          "sell_through_percent": 8.6973,
+          "gross_sales_revenue": 191200.0,
+          "discounted_revenue": 144968.14,
+          "revenue_recovered_from_surplus": 29437.52,
+          "average_discount_percent": 23.6643,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 11.2274
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -35.0,
+          "unsold_units": 35.0,
+          "incremental_units_sold_vs_no_discount": -35.0,
+          "gross_sales_revenue": -5695.0,
+          "discounted_revenue": 1391.08,
+          "revenue_recovered_from_surplus": -3412.29,
+          "average_discount_percent": -3.5315,
+          "revenue_per_available_unit": 0.1077,
+          "sell_through_rate": -0.00271,
+          "sell_through_gap_percentage_points": -0.271
+        }
+      },
+      "price_floor_restricted": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 12461.0,
+          "units_sold": 7591.0,
+          "unsold_units": 4870.0,
+          "incremental_units_sold_vs_no_discount": 794.0,
+          "sell_through_rate": 0.609181,
+          "sell_through_percent": 60.9181,
+          "gross_sales_revenue": 1181805.0,
+          "discounted_revenue": 1063453.64,
+          "revenue_recovered_from_surplus": 107239.79,
+          "average_discount_percent": 10.7597,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 85.3426
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 375,
+          "available_units": 12461.0,
+          "units_sold": 7802.0,
+          "unsold_units": 4659.0,
+          "incremental_units_sold_vs_no_discount": 1005.0,
+          "sell_through_rate": 0.626113,
+          "sell_through_percent": 62.6113,
+          "gross_sales_revenue": 1219725.0,
+          "discounted_revenue": 987812.98,
+          "revenue_recovered_from_surplus": 129478.52,
+          "average_discount_percent": 19.0805,
+          "average_discount_scenario_count": 375,
+          "revenue_per_available_unit": 79.2724
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -211.0,
+          "unsold_units": 211.0,
+          "incremental_units_sold_vs_no_discount": -211.0,
+          "gross_sales_revenue": -37920.0,
+          "discounted_revenue": 75640.66,
+          "revenue_recovered_from_surplus": -22238.73,
+          "average_discount_percent": -8.3208,
+          "revenue_per_available_unit": 6.0702,
+          "sell_through_rate": -0.016932,
+          "sell_through_gap_percentage_points": -1.6932
+        }
+      },
+      "sold_out": {
+        "intelligent_discount_engine": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 0,
+          "available_units": 0.0,
+          "units_sold": 0.0,
+          "unsold_units": 0.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.0,
+          "sell_through_percent": 0.0,
+          "gross_sales_revenue": 0.0,
+          "discounted_revenue": 0.0,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 0.0,
+          "average_discount_scenario_count": 0,
+          "revenue_per_available_unit": 0.0
+        },
+        "flat_30_baseline": {
+          "scenario_count": 375,
+          "scenarios_with_positive_stock": 0,
+          "available_units": 0.0,
+          "units_sold": 0.0,
+          "unsold_units": 0.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.0,
+          "sell_through_percent": 0.0,
+          "gross_sales_revenue": 0.0,
+          "discounted_revenue": 0.0,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 0.0,
+          "average_discount_scenario_count": 0,
+          "revenue_per_available_unit": 0.0
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": 0.0,
+          "unsold_units": 0.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "gross_sales_revenue": 0.0,
+          "discounted_revenue": 0.0,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 0.0,
+          "revenue_per_available_unit": 0.0,
+          "sell_through_rate": 0.0,
+          "sell_through_gap_percentage_points": 0.0
+        }
+      }
+    }
+  },
+  "evaluation_target": {
+    "description": "Approved proposal target: at least 10 percentage points higher sell-through than the flat 30% strategy in simulation.",
+    "target_sell_through_gap_percentage_points": 10.0,
+    "measured_sell_through_gap_percentage_points": -1.6492,
+    "achieved": false
+  },
+  "sensitivity_analysis": {
+    "scenarios_identical_across_runs": true,
+    "response_strengths": [
+      0.0,
+      0.25,
+      0.6,
+      1.0
+    ],
+    "saturation_discounts": [
+      0.15,
+      0.25,
+      0.4
+    ],
+    "target_sell_through_gap_pp": 10.0,
+    "runs": [
+      {
+        "response_strength": 0.0,
+        "saturation_discount": 0.15,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 40391.0,
+          "unsold_units": 44986.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.47309,
+          "sell_through_percent": 47.309,
+          "gross_sales_revenue": 6608925.0,
+          "discounted_revenue": 5933986.04,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 69.5033
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 40391.0,
+          "unsold_units": 44986.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.47309,
+          "sell_through_percent": 47.309,
+          "gross_sales_revenue": 6608925.0,
+          "discounted_revenue": 5050168.57,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 59.1514
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": 0.0,
+          "unsold_units": 0.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "gross_sales_revenue": 0.0,
+          "discounted_revenue": 883817.47,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 10.3519,
+          "sell_through_rate": 0.0,
+          "sell_through_gap_percentage_points": 0.0
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.0,
+        "saturation_discount": 0.25,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 40391.0,
+          "unsold_units": 44986.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.47309,
+          "sell_through_percent": 47.309,
+          "gross_sales_revenue": 6608925.0,
+          "discounted_revenue": 5933986.04,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 69.5033
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 40391.0,
+          "unsold_units": 44986.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.47309,
+          "sell_through_percent": 47.309,
+          "gross_sales_revenue": 6608925.0,
+          "discounted_revenue": 5050168.57,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 59.1514
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": 0.0,
+          "unsold_units": 0.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "gross_sales_revenue": 0.0,
+          "discounted_revenue": 883817.47,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 10.3519,
+          "sell_through_rate": 0.0,
+          "sell_through_gap_percentage_points": 0.0
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.0,
+        "saturation_discount": 0.4,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 40391.0,
+          "unsold_units": 44986.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.47309,
+          "sell_through_percent": 47.309,
+          "gross_sales_revenue": 6608925.0,
+          "discounted_revenue": 5933986.04,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 69.5033
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 40391.0,
+          "unsold_units": 44986.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "sell_through_rate": 0.47309,
+          "sell_through_percent": 47.309,
+          "gross_sales_revenue": 6608925.0,
+          "discounted_revenue": 5050168.57,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 59.1514
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": 0.0,
+          "unsold_units": 0.0,
+          "incremental_units_sold_vs_no_discount": 0.0,
+          "gross_sales_revenue": 0.0,
+          "discounted_revenue": 883817.47,
+          "revenue_recovered_from_surplus": 0.0,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 10.3519,
+          "sell_through_rate": 0.0,
+          "sell_through_gap_percentage_points": 0.0
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.25,
+        "saturation_discount": 0.15,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 42906.0,
+          "unsold_units": 42471.0,
+          "incremental_units_sold_vs_no_discount": 2515.0,
+          "sell_through_rate": 0.502548,
+          "sell_through_percent": 50.2548,
+          "gross_sales_revenue": 7010710.0,
+          "discounted_revenue": 6269516.45,
+          "revenue_recovered_from_surplus": 335530.41,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 73.4333
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 43669.0,
+          "unsold_units": 41708.0,
+          "incremental_units_sold_vs_no_discount": 3278.0,
+          "sell_through_rate": 0.511484,
+          "sell_through_percent": 51.1484,
+          "gross_sales_revenue": 7128565.0,
+          "discounted_revenue": 5439775.86,
+          "revenue_recovered_from_surplus": 389607.29,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 63.7148
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -763.0,
+          "unsold_units": 763.0,
+          "incremental_units_sold_vs_no_discount": -763.0,
+          "gross_sales_revenue": -117855.0,
+          "discounted_revenue": 829740.59,
+          "revenue_recovered_from_surplus": -54076.88,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 9.7185,
+          "sell_through_rate": -0.008936,
+          "sell_through_gap_percentage_points": -0.8936
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.25,
+        "saturation_discount": 0.25,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 42262.0,
+          "unsold_units": 43115.0,
+          "incremental_units_sold_vs_no_discount": 1871.0,
+          "sell_through_rate": 0.495005,
+          "sell_through_percent": 49.5005,
+          "gross_sales_revenue": 6905085.0,
+          "discounted_revenue": 6180058.31,
+          "revenue_recovered_from_surplus": 246072.27,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 72.3855
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 42998.0,
+          "unsold_units": 42379.0,
+          "incremental_units_sold_vs_no_discount": 2607.0,
+          "sell_through_rate": 0.503625,
+          "sell_through_percent": 50.3625,
+          "gross_sales_revenue": 7023420.0,
+          "discounted_revenue": 5359948.77,
+          "revenue_recovered_from_surplus": 309780.2,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 62.7798
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -736.0,
+          "unsold_units": 736.0,
+          "incremental_units_sold_vs_no_discount": -736.0,
+          "gross_sales_revenue": -118335.0,
+          "discounted_revenue": 820109.54,
+          "revenue_recovered_from_surplus": -63707.93,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 9.6057,
+          "sell_through_rate": -0.00862,
+          "sell_through_gap_percentage_points": -0.862
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.25,
+        "saturation_discount": 0.4,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 41706.0,
+          "unsold_units": 43671.0,
+          "incremental_units_sold_vs_no_discount": 1315.0,
+          "sell_through_rate": 0.488492,
+          "sell_through_percent": 48.8492,
+          "gross_sales_revenue": 6818065.0,
+          "discounted_revenue": 6107292.42,
+          "revenue_recovered_from_surplus": 173306.38,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 71.5332
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 42387.0,
+          "unsold_units": 42990.0,
+          "incremental_units_sold_vs_no_discount": 1996.0,
+          "sell_through_rate": 0.496469,
+          "sell_through_percent": 49.6469,
+          "gross_sales_revenue": 6923150.0,
+          "discounted_revenue": 5284507.93,
+          "revenue_recovered_from_surplus": 234339.36,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 61.8962
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -681.0,
+          "unsold_units": 681.0,
+          "incremental_units_sold_vs_no_discount": -681.0,
+          "gross_sales_revenue": -105085.0,
+          "discounted_revenue": 822784.49,
+          "revenue_recovered_from_surplus": -61032.98,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 9.637,
+          "sell_through_rate": -0.007977,
+          "sell_through_gap_percentage_points": -0.7977
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.6,
+        "saturation_discount": 0.15,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 46323.0,
+          "unsold_units": 39054.0,
+          "incremental_units_sold_vs_no_discount": 5932.0,
+          "sell_through_rate": 0.54257,
+          "sell_through_percent": 54.257,
+          "gross_sales_revenue": 7547860.0,
+          "discounted_revenue": 6715288.31,
+          "revenue_recovered_from_surplus": 781302.27,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 78.6545
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 47610.0,
+          "unsold_units": 37767.0,
+          "incremental_units_sold_vs_no_discount": 7219.0,
+          "sell_through_rate": 0.557644,
+          "sell_through_percent": 55.7644,
+          "gross_sales_revenue": 7746330.0,
+          "discounted_revenue": 5903700.41,
+          "revenue_recovered_from_surplus": 853531.84,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 69.1486
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -1287.0,
+          "unsold_units": 1287.0,
+          "incremental_units_sold_vs_no_discount": -1287.0,
+          "gross_sales_revenue": -198470.0,
+          "discounted_revenue": 811587.9,
+          "revenue_recovered_from_surplus": -72229.57,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 9.5059,
+          "sell_through_rate": -0.015074,
+          "sell_through_gap_percentage_points": -1.5074
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.6,
+        "saturation_discount": 0.25,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 44965.0,
+          "unsold_units": 40412.0,
+          "incremental_units_sold_vs_no_discount": 4574.0,
+          "sell_through_rate": 0.526664,
+          "sell_through_percent": 52.6664,
+          "gross_sales_revenue": 7334830.0,
+          "discounted_revenue": 6536013.78,
+          "revenue_recovered_from_surplus": 602027.74,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 76.5547
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 46373.0,
+          "unsold_units": 39004.0,
+          "incremental_units_sold_vs_no_discount": 5982.0,
+          "sell_through_rate": 0.543156,
+          "sell_through_percent": 54.3156,
+          "gross_sales_revenue": 7555400.0,
+          "discounted_revenue": 5758850.84,
+          "revenue_recovered_from_surplus": 708682.27,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 67.452
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -1408.0,
+          "unsold_units": 1408.0,
+          "incremental_units_sold_vs_no_discount": -1408.0,
+          "gross_sales_revenue": -220570.0,
+          "discounted_revenue": 777162.94,
+          "revenue_recovered_from_surplus": -106654.53,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 9.1027,
+          "sell_through_rate": -0.016492,
+          "sell_through_gap_percentage_points": -1.6492
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 0.6,
+        "saturation_discount": 0.4,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 43744.0,
+          "unsold_units": 41633.0,
+          "incremental_units_sold_vs_no_discount": 3353.0,
+          "sell_through_rate": 0.512363,
+          "sell_through_percent": 51.2363,
+          "gross_sales_revenue": 7141885.0,
+          "discounted_revenue": 6374461.14,
+          "revenue_recovered_from_surplus": 440475.1,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 74.6625
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 45144.0,
+          "unsold_units": 40233.0,
+          "incremental_units_sold_vs_no_discount": 4753.0,
+          "sell_through_rate": 0.528761,
+          "sell_through_percent": 52.8761,
+          "gross_sales_revenue": 7361290.0,
+          "discounted_revenue": 5611576.4,
+          "revenue_recovered_from_surplus": 561407.83,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 65.727
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -1400.0,
+          "unsold_units": 1400.0,
+          "incremental_units_sold_vs_no_discount": -1400.0,
+          "gross_sales_revenue": -219405.0,
+          "discounted_revenue": 762884.74,
+          "revenue_recovered_from_surplus": -120932.73,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 8.9355,
+          "sell_through_rate": -0.016398,
+          "sell_through_gap_percentage_points": -1.6398
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 1.0,
+        "saturation_discount": 0.15,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 49656.0,
+          "unsold_units": 35721.0,
+          "incremental_units_sold_vs_no_discount": 9265.0,
+          "sell_through_rate": 0.581609,
+          "sell_through_percent": 58.1609,
+          "gross_sales_revenue": 8069850.0,
+          "discounted_revenue": 7145258.46,
+          "revenue_recovered_from_surplus": 1211272.42,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 83.6907
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 51268.0,
+          "unsold_units": 34109.0,
+          "incremental_units_sold_vs_no_discount": 10877.0,
+          "sell_through_rate": 0.60049,
+          "sell_through_percent": 60.049,
+          "gross_sales_revenue": 8311325.0,
+          "discounted_revenue": 6325764.02,
+          "revenue_recovered_from_surplus": 1275595.45,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 74.0921
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -1612.0,
+          "unsold_units": 1612.0,
+          "incremental_units_sold_vs_no_discount": -1612.0,
+          "gross_sales_revenue": -241475.0,
+          "discounted_revenue": 819494.44,
+          "revenue_recovered_from_surplus": -64323.03,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 9.5986,
+          "sell_through_rate": -0.018881,
+          "sell_through_gap_percentage_points": -1.8881
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 1.0,
+        "saturation_discount": 0.25,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 47700.0,
+          "unsold_units": 37677.0,
+          "incremental_units_sold_vs_no_discount": 7309.0,
+          "sell_through_rate": 0.558698,
+          "sell_through_percent": 55.8698,
+          "gross_sales_revenue": 7763130.0,
+          "discounted_revenue": 6888721.08,
+          "revenue_recovered_from_surplus": 954735.04,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 80.6859
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 49542.0,
+          "unsold_units": 35835.0,
+          "incremental_units_sold_vs_no_discount": 9151.0,
+          "sell_through_rate": 0.580273,
+          "sell_through_percent": 58.0273,
+          "gross_sales_revenue": 8046250.0,
+          "discounted_revenue": 6125387.74,
+          "revenue_recovered_from_surplus": 1075219.17,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 71.7452
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -1842.0,
+          "unsold_units": 1842.0,
+          "incremental_units_sold_vs_no_discount": -1842.0,
+          "gross_sales_revenue": -283120.0,
+          "discounted_revenue": 763333.34,
+          "revenue_recovered_from_surplus": -120484.13,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 8.9407,
+          "sell_through_rate": -0.021575,
+          "sell_through_gap_percentage_points": -2.1575
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      },
+      {
+        "response_strength": 1.0,
+        "saturation_discount": 0.4,
+        "intelligent": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 45916.0,
+          "unsold_units": 39461.0,
+          "incremental_units_sold_vs_no_discount": 5525.0,
+          "sell_through_rate": 0.537803,
+          "sell_through_percent": 53.7803,
+          "gross_sales_revenue": 7487070.0,
+          "discounted_revenue": 6659541.88,
+          "revenue_recovered_from_surplus": 725555.84,
+          "average_discount_percent": 12.713,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 78.0016
+        },
+        "flat_30_baseline": {
+          "scenario_count": 3000,
+          "scenarios_with_positive_stock": 2625,
+          "available_units": 85377.0,
+          "units_sold": 47732.0,
+          "unsold_units": 37645.0,
+          "incremental_units_sold_vs_no_discount": 7341.0,
+          "sell_through_rate": 0.559073,
+          "sell_through_percent": 55.9073,
+          "gross_sales_revenue": 7766475.0,
+          "discounted_revenue": 5915615.89,
+          "revenue_recovered_from_surplus": 865447.32,
+          "average_discount_percent": 23.2567,
+          "average_discount_scenario_count": 2625,
+          "revenue_per_available_unit": 69.2882
+        },
+        "difference_intelligent_minus_flat_30": {
+          "units_sold": -1816.0,
+          "unsold_units": 1816.0,
+          "incremental_units_sold_vs_no_discount": -1816.0,
+          "gross_sales_revenue": -279405.0,
+          "discounted_revenue": 743925.99,
+          "revenue_recovered_from_surplus": -139891.48,
+          "average_discount_percent": -10.5437,
+          "revenue_per_available_unit": 8.7134,
+          "sell_through_rate": -0.02127,
+          "sell_through_gap_percentage_points": -2.127
+        },
+        "target_sell_through_gap_pp": 10.0,
+        "target_sell_through_achieved": false
+      }
+    ]
+  },
+  "representative_scenarios": [
+    {
+      "name": "high_demand_low_surplus",
+      "input": {
+        "product_id": "P001",
+        "category": "bakery",
+        "original_price": 40.0,
+        "predicted_surplus_quantity": 2.0,
+        "current_remaining_quantity": 6.0,
+        "prepared_quantity": 60.0,
+        "minutes_until_closing": 120,
+        "historical_demand": 60.0,
+        "recent_sales_velocity": 30.0,
+        "observation_time": "19:00",
+        "closing_time": "21:00",
+        "max_discount_percent": 40.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P001",
+        "category": "bakery",
+        "original_price": 40.0,
+        "recommended_discount_percent": 12.0,
+        "discounted_price": 35.2,
+        "discount_amount_per_unit": 4.8,
+        "explanation": "Recommend a 12.0% discount for P001 (bakery): PKR 40.00 -> PKR 35.20 per unit (PKR 4.80 off). Inputs used: predicted surplus 2 units, current remaining 6 units, 120 minutes until closing, historical demand 60 units/day and recent sales velocity 30 units/hour. Main factors: Surplus pressure: 2 of 6 reference units (33%) are expected to remain unsold without a discount (score 0.33, weight 0.45); Time urgency: 120 minutes remain before closing (score 0.75, weight 0.20); Historical demand softness: demand 60 units/day against 6 reference units (0% softness) (score 0.00, weight 0.20). Merchant limits: maximum discount 40%, no minimum selling price supplied; effective maximum discount 40%.",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 0.333333,
+            "weight": 0.45,
+            "contribution": 0.15,
+            "description": "Surplus pressure: 2 of 6 reference units (33%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.75,
+            "weight": 0.2,
+            "contribution": 0.15,
+            "description": "Time urgency: 120 minutes remain before closing"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 60 units/day against 6 reference units (0% softness)"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.0,
+            "weight": 0.15,
+            "contribution": 0.0,
+            "description": "Sales velocity gap: recent velocity 30 units/hour does not cover the stock at risk in the remaining time (0% gap)"
+          }
+        ],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P001",
+        "category": "bakery",
+        "original_price": 40.0,
+        "recommended_discount_percent": 30.0,
+        "discounted_price": 28.0,
+        "discount_amount_per_unit": 12.0,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 30.0%: PKR 40.00 -> PKR 28.00 (PKR 12.00 off per unit).",
+        "main_factors": [],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "low_demand_high_surplus",
+      "input": {
+        "product_id": "P022",
+        "category": "dessert",
+        "original_price": 200.0,
+        "predicted_surplus_quantity": 20.0,
+        "current_remaining_quantity": 25.0,
+        "prepared_quantity": 30.0,
+        "minutes_until_closing": 180,
+        "historical_demand": 30.0,
+        "recent_sales_velocity": 4.0,
+        "observation_time": "18:00",
+        "closing_time": "21:00",
+        "max_discount_percent": 50.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P022",
+        "category": "dessert",
+        "original_price": 200.0,
+        "recommended_discount_percent": 28.1,
+        "discounted_price": 143.8,
+        "discount_amount_per_unit": 56.2,
+        "explanation": "Recommend a 28.1% discount for P022 (dessert): PKR 200.00 -> PKR 143.80 per unit (PKR 56.20 off). Inputs used: predicted surplus 20 units, current remaining 25 units, 180 minutes until closing, historical demand 30 units/day and recent sales velocity 4 units/hour. Main factors: Surplus pressure: 20 of 25 reference units (80%) are expected to remain unsold without a discount (score 0.80, weight 0.45); Time urgency: 180 minutes remain before closing (score 0.62, weight 0.20); Sales velocity gap: recent velocity 4 units/hour does not cover the stock at risk in the remaining time (52% gap) (score 0.52, weight 0.15). Merchant limits: maximum discount 50%, no minimum selling price supplied; effective maximum discount 50%.",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 0.8,
+            "weight": 0.45,
+            "contribution": 0.36,
+            "description": "Surplus pressure: 20 of 25 reference units (80%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.625,
+            "weight": 0.2,
+            "contribution": 0.125,
+            "description": "Time urgency: 180 minutes remain before closing"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.52,
+            "weight": 0.15,
+            "contribution": 0.078,
+            "description": "Sales velocity gap: recent velocity 4 units/hour does not cover the stock at risk in the remaining time (52% gap)"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 30 units/day against 25 reference units (0% softness)"
+          }
+        ],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 50.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 50.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P022",
+        "category": "dessert",
+        "original_price": 200.0,
+        "recommended_discount_percent": 30.0,
+        "discounted_price": 140.0,
+        "discount_amount_per_unit": 60.0,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 30.0%: PKR 200.00 -> PKR 140.00 (PKR 60.00 off per unit).",
+        "main_factors": [],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 50.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 50.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "near_closing_high_surplus",
+      "input": {
+        "product_id": "P014",
+        "category": "snack",
+        "original_price": 35.0,
+        "predicted_surplus_quantity": 15.0,
+        "current_remaining_quantity": 18.0,
+        "prepared_quantity": 120.0,
+        "minutes_until_closing": 15,
+        "historical_demand": 120.0,
+        "recent_sales_velocity": 20.0,
+        "max_discount_percent": 50.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P014",
+        "category": "snack",
+        "original_price": 35.0,
+        "recommended_discount_percent": 29.0,
+        "discounted_price": 24.85,
+        "discount_amount_per_unit": 10.15,
+        "explanation": "Recommend a 29.0% discount for P014 (snack): PKR 35.00 -> PKR 24.85 per unit (PKR 10.15 off). Inputs used: predicted surplus 15 units, current remaining 18 units, 15 minutes until closing, historical demand 120 units/day and recent sales velocity 20 units/hour. Main factors: Surplus pressure: 15 of 18 reference units (83%) are expected to remain unsold without a discount (score 0.83, weight 0.45); Sales velocity gap: recent velocity 20 units/hour does not cover the stock at risk in the remaining time (72% gap) (score 0.72, weight 0.15); Time urgency: 15 minutes remain before closing (score 0.48, weight 0.20). Merchant limits: maximum discount 50%, no minimum selling price supplied; effective maximum discount 50%.",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 0.833333,
+            "weight": 0.45,
+            "contribution": 0.375,
+            "description": "Surplus pressure: 15 of 18 reference units (83%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.722222,
+            "weight": 0.15,
+            "contribution": 0.108333,
+            "description": "Sales velocity gap: recent velocity 20 units/hour does not cover the stock at risk in the remaining time (72% gap)"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.484375,
+            "weight": 0.2,
+            "contribution": 0.096875,
+            "description": "Time urgency: 15 minutes remain before closing"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 120 units/day against 18 reference units (0% softness)"
+          }
+        ],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 50.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 50.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P014",
+        "category": "snack",
+        "original_price": 35.0,
+        "recommended_discount_percent": 30.0,
+        "discounted_price": 24.5,
+        "discount_amount_per_unit": 10.5,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 30.0%: PKR 35.00 -> PKR 24.50 (PKR 10.50 off per unit).",
+        "main_factors": [],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 50.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 50.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "ample_time_low_surplus",
+      "input": {
+        "product_id": "P005",
+        "category": "rice",
+        "original_price": 250.0,
+        "predicted_surplus_quantity": 3.0,
+        "current_remaining_quantity": 10.0,
+        "prepared_quantity": 90.0,
+        "minutes_until_closing": 300,
+        "historical_demand": 90.0,
+        "recent_sales_velocity": 15.0,
+        "max_discount_percent": 40.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P005",
+        "category": "rice",
+        "original_price": 250.0,
+        "recommended_discount_percent": 8.4,
+        "discounted_price": 229.0,
+        "discount_amount_per_unit": 21.0,
+        "explanation": "Recommend a 8.4% discount for P005 (rice): PKR 250.00 -> PKR 229.00 per unit (PKR 21.00 off). Inputs used: predicted surplus 3 units, current remaining 10 units, 300 minutes until closing, historical demand 90 units/day and recent sales velocity 15 units/hour. Main factors: Surplus pressure: 3 of 10 reference units (30%) are expected to remain unsold without a discount (score 0.30, weight 0.45); Time urgency: 300 minutes remain before closing (score 0.38, weight 0.20); Historical demand softness: demand 90 units/day against 10 reference units (0% softness) (score 0.00, weight 0.20). Merchant limits: maximum discount 40%, no minimum selling price supplied; effective maximum discount 40%.",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 0.3,
+            "weight": 0.45,
+            "contribution": 0.135,
+            "description": "Surplus pressure: 3 of 10 reference units (30%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.375,
+            "weight": 0.2,
+            "contribution": 0.075,
+            "description": "Time urgency: 300 minutes remain before closing"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 90 units/day against 10 reference units (0% softness)"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.0,
+            "weight": 0.15,
+            "contribution": 0.0,
+            "description": "Sales velocity gap: recent velocity 15 units/hour does not cover the stock at risk in the remaining time (0% gap)"
+          }
+        ],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P005",
+        "category": "rice",
+        "original_price": 250.0,
+        "recommended_discount_percent": 30.0,
+        "discounted_price": 175.0,
+        "discount_amount_per_unit": 75.0,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 30.0%: PKR 250.00 -> PKR 175.00 (PKR 75.00 off per unit).",
+        "main_factors": [],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "price_floor_restriction",
+      "input": {
+        "product_id": "P011",
+        "category": "grill",
+        "original_price": 300.0,
+        "predicted_surplus_quantity": 20.0,
+        "current_remaining_quantity": 25.0,
+        "prepared_quantity": 70.0,
+        "minutes_until_closing": 90,
+        "historical_demand": 50.0,
+        "recent_sales_velocity": 8.0,
+        "max_discount_percent": 50.0,
+        "minimum_selling_price": 270.0
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P011",
+        "category": "grill",
+        "original_price": 300.0,
+        "recommended_discount_percent": 10.0,
+        "discounted_price": 270.0,
+        "discount_amount_per_unit": 30.0,
+        "explanation": "Recommend a 10.0% discount for P011 (grill): PKR 300.00 -> PKR 270.00 per unit (PKR 30.00 off). Inputs used: predicted surplus 20 units, current remaining 25 units, 90 minutes until closing, historical demand 50 units/day and recent sales velocity 8 units/hour. Main factors: Surplus pressure: 20 of 25 reference units (80%) are expected to remain unsold without a discount (score 0.80, weight 0.45); Time urgency: 90 minutes remain before closing (score 0.81, weight 0.20); Sales velocity gap: recent velocity 8 units/hour does not cover the stock at risk in the remaining time (52% gap) (score 0.52, weight 0.15). Merchant limits: maximum discount 50%, minimum selling price PKR 270.00; effective maximum discount 10%. The price floor limited the discount, so the suggested price stays at or above the merchant minimum selling price. Warnings: The price floor PKR 270.00 limited the discount to 10%.",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 0.8,
+            "weight": 0.45,
+            "contribution": 0.36,
+            "description": "Surplus pressure: 20 of 25 reference units (80%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.8125,
+            "weight": 0.2,
+            "contribution": 0.1625,
+            "description": "Time urgency: 90 minutes remain before closing"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.52,
+            "weight": 0.15,
+            "contribution": 0.078,
+            "description": "Sales velocity gap: recent velocity 8 units/hour does not cover the stock at risk in the remaining time (52% gap)"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 50 units/day against 25 reference units (0% softness)"
+          }
+        ],
+        "warnings": [
+          "The price floor PKR 270.00 limited the discount to 10%."
+        ],
+        "constraints": {
+          "max_discount_percent": 50.0,
+          "minimum_selling_price": 270.0,
+          "effective_max_discount_percent": 10.0,
+          "price_floor_binding": true
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P011",
+        "category": "grill",
+        "original_price": 300.0,
+        "recommended_discount_percent": 10.0,
+        "discounted_price": 270.0,
+        "discount_amount_per_unit": 30.0,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 10.0%: PKR 300.00 -> PKR 270.00 (PKR 30.00 off per unit). Warnings: The price floor PKR 270.00 limited the discount to 10%.",
+        "main_factors": [],
+        "warnings": [
+          "The price floor PKR 270.00 limited the discount to 10%."
+        ],
+        "constraints": {
+          "max_discount_percent": 50.0,
+          "minimum_selling_price": 270.0,
+          "effective_max_discount_percent": 10.0,
+          "price_floor_binding": true
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "sold_out",
+      "input": {
+        "product_id": "P020",
+        "category": "dessert",
+        "original_price": 120.0,
+        "predicted_surplus_quantity": 0.0,
+        "current_remaining_quantity": 0.0,
+        "prepared_quantity": 40.0,
+        "minutes_until_closing": 60,
+        "historical_demand": 40.0,
+        "recent_sales_velocity": 10.0,
+        "max_discount_percent": 40.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P020",
+        "category": "dessert",
+        "original_price": 120.0,
+        "recommended_discount_percent": 0.0,
+        "discounted_price": 120.0,
+        "discount_amount_per_unit": 0.0,
+        "explanation": "Current remaining stock is zero (sold out); no discount is recommended. Discount: 0.0%. Price: PKR 120.00 -> PKR 120.00 (PKR 0.00 off per unit).",
+        "main_factors": [
+          {
+            "name": "time_urgency",
+            "value": 0.875,
+            "weight": 0.2,
+            "contribution": 0.175,
+            "description": "Time urgency: 60 minutes remain before closing"
+          },
+          {
+            "name": "surplus_pressure",
+            "value": 0.0,
+            "weight": 0.45,
+            "contribution": 0.0,
+            "description": "Surplus pressure: 0 of 0 reference units (0%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 40 units/day against 0 reference units (0% softness)"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.0,
+            "weight": 0.15,
+            "contribution": 0.0,
+            "description": "Sales velocity gap: recent velocity 10 units/hour does not cover the stock at risk in the remaining time (0% gap)"
+          }
+        ],
+        "warnings": [
+          "Current remaining stock is zero (sold out); no discount is recommended."
+        ],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P020",
+        "category": "dessert",
+        "original_price": 120.0,
+        "recommended_discount_percent": 0.0,
+        "discounted_price": 120.0,
+        "discount_amount_per_unit": 0.0,
+        "explanation": "Flat 30% baseline: Current remaining stock is zero (sold out); no discount is recommended. Discount: 0.0%. Price: PKR 120.00 -> PKR 120.00.",
+        "main_factors": [],
+        "warnings": [
+          "Current remaining stock is zero (sold out); no discount is recommended."
+        ],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "merchant_max_discount_cap",
+      "input": {
+        "product_id": "P008",
+        "category": "curry",
+        "original_price": 650.0,
+        "predicted_surplus_quantity": 12.0,
+        "current_remaining_quantity": 15.0,
+        "prepared_quantity": 50.0,
+        "minutes_until_closing": 120,
+        "historical_demand": 50.0,
+        "recent_sales_velocity": 5.0,
+        "max_discount_percent": 30.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P008",
+        "category": "curry",
+        "original_price": 650.0,
+        "recommended_discount_percent": 16.8,
+        "discounted_price": 540.8,
+        "discount_amount_per_unit": 109.2,
+        "explanation": "Recommend a 16.8% discount for P008 (curry): PKR 650.00 -> PKR 540.80 per unit (PKR 109.20 off). Inputs used: predicted surplus 12 units, current remaining 15 units, 120 minutes until closing, historical demand 50 units/day and recent sales velocity 5 units/hour. Main factors: Surplus pressure: 12 of 15 reference units (80%) are expected to remain unsold without a discount (score 0.80, weight 0.45); Time urgency: 120 minutes remain before closing (score 0.75, weight 0.20); Sales velocity gap: recent velocity 5 units/hour does not cover the stock at risk in the remaining time (33% gap) (score 0.33, weight 0.15). Merchant limits: maximum discount 30%, no minimum selling price supplied; effective maximum discount 30%.",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 0.8,
+            "weight": 0.45,
+            "contribution": 0.36,
+            "description": "Surplus pressure: 12 of 15 reference units (80%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.75,
+            "weight": 0.2,
+            "contribution": 0.15,
+            "description": "Time urgency: 120 minutes remain before closing"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.333333,
+            "weight": 0.15,
+            "contribution": 0.05,
+            "description": "Sales velocity gap: recent velocity 5 units/hour does not cover the stock at risk in the remaining time (33% gap)"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 50 units/day against 15 reference units (0% softness)"
+          }
+        ],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 30.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 30.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P008",
+        "category": "curry",
+        "original_price": 650.0,
+        "recommended_discount_percent": 30.0,
+        "discounted_price": 455.0,
+        "discount_amount_per_unit": 195.0,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 30.0%: PKR 650.00 -> PKR 455.00 (PKR 195.00 off per unit).",
+        "main_factors": [],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 30.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 30.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "missing_remaining_stock",
+      "input": {
+        "product_id": "P003",
+        "category": "bakery",
+        "original_price": 150.0,
+        "predicted_surplus_quantity": 12.0,
+        "current_remaining_quantity": null,
+        "prepared_quantity": 40.0,
+        "minutes_until_closing": 90,
+        "historical_demand": 40.0,
+        "recent_sales_velocity": 6.0,
+        "max_discount_percent": 40.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P003",
+        "category": "bakery",
+        "original_price": 150.0,
+        "recommended_discount_percent": 13.4,
+        "discounted_price": 129.9,
+        "discount_amount_per_unit": 20.1,
+        "explanation": "Recommend a 13.4% discount for P003 (bakery): PKR 150.00 -> PKR 129.90 per unit (PKR 20.10 off). Inputs used: predicted surplus 12 units, current remaining not supplied, 90 minutes until closing, historical demand 40 units/day and recent sales velocity 6 units/hour. Main factors: Time urgency: 90 minutes remain before closing (score 0.81, weight 0.20); Surplus pressure: 12 of 40 reference units (30%) are expected to remain unsold without a discount (score 0.30, weight 0.45); Sales velocity gap: recent velocity 6 units/hour does not cover the stock at risk in the remaining time (25% gap) (score 0.25, weight 0.15). Merchant limits: maximum discount 40%, no minimum selling price supplied; effective maximum discount 40%. Warnings: current_remaining_quantity was not supplied; predicted_surplus_quantity is used as the stock at risk.",
+        "main_factors": [
+          {
+            "name": "time_urgency",
+            "value": 0.8125,
+            "weight": 0.2,
+            "contribution": 0.1625,
+            "description": "Time urgency: 90 minutes remain before closing"
+          },
+          {
+            "name": "surplus_pressure",
+            "value": 0.3,
+            "weight": 0.45,
+            "contribution": 0.135,
+            "description": "Surplus pressure: 12 of 40 reference units (30%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.25,
+            "weight": 0.15,
+            "contribution": 0.0375,
+            "description": "Sales velocity gap: recent velocity 6 units/hour does not cover the stock at risk in the remaining time (25% gap)"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 40 units/day against 40 reference units (0% softness)"
+          }
+        ],
+        "warnings": [
+          "current_remaining_quantity was not supplied; predicted_surplus_quantity is used as the stock at risk."
+        ],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P003",
+        "category": "bakery",
+        "original_price": 150.0,
+        "recommended_discount_percent": 30.0,
+        "discounted_price": 105.0,
+        "discount_amount_per_unit": 45.0,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 30.0%: PKR 150.00 -> PKR 105.00 (PKR 45.00 off per unit).",
+        "main_factors": [],
+        "warnings": [],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "zero_max_discount",
+      "input": {
+        "product_id": "P009",
+        "category": "curry",
+        "original_price": 180.0,
+        "predicted_surplus_quantity": 10.0,
+        "current_remaining_quantity": 12.0,
+        "prepared_quantity": 55.0,
+        "minutes_until_closing": 60,
+        "historical_demand": 55.0,
+        "recent_sales_velocity": 8.0,
+        "max_discount_percent": 0.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P009",
+        "category": "curry",
+        "original_price": 180.0,
+        "recommended_discount_percent": 0.0,
+        "discounted_price": 180.0,
+        "discount_amount_per_unit": 0.0,
+        "explanation": "Recommend a 0.0% discount for P009 (curry): PKR 180.00 -> PKR 180.00 per unit (PKR 0.00 off). Inputs used: predicted surplus 10 units, current remaining 12 units, 60 minutes until closing, historical demand 55 units/day and recent sales velocity 8 units/hour. Main factors: Surplus pressure: 10 of 12 reference units (83%) are expected to remain unsold without a discount (score 0.83, weight 0.45); Time urgency: 60 minutes remain before closing (score 0.88, weight 0.20); Sales velocity gap: recent velocity 8 units/hour does not cover the stock at risk in the remaining time (33% gap) (score 0.33, weight 0.15). Merchant limits: maximum discount 0%, no minimum selling price supplied; effective maximum discount 0%. Warnings: Merchant maximum discount is 0%; no discount is allowed.",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 0.833333,
+            "weight": 0.45,
+            "contribution": 0.375,
+            "description": "Surplus pressure: 10 of 12 reference units (83%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.875,
+            "weight": 0.2,
+            "contribution": 0.175,
+            "description": "Time urgency: 60 minutes remain before closing"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 0.333333,
+            "weight": 0.15,
+            "contribution": 0.05,
+            "description": "Sales velocity gap: recent velocity 8 units/hour does not cover the stock at risk in the remaining time (33% gap)"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 55 units/day against 12 reference units (0% softness)"
+          }
+        ],
+        "warnings": [
+          "Merchant maximum discount is 0%; no discount is allowed."
+        ],
+        "constraints": {
+          "max_discount_percent": 0.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 0.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P009",
+        "category": "curry",
+        "original_price": 180.0,
+        "recommended_discount_percent": 0.0,
+        "discounted_price": 180.0,
+        "discount_amount_per_unit": 0.0,
+        "explanation": "Flat 30% baseline: apply a 30% discount to remaining stock, limited by the merchant maximum discount and price floor. The effective discount is 0.0%: PKR 180.00 -> PKR 180.00 (PKR 0.00 off per unit). Warnings: Merchant maximum discount is 0%; no discount is allowed.",
+        "main_factors": [],
+        "warnings": [
+          "Merchant maximum discount is 0%; no discount is allowed."
+        ],
+        "constraints": {
+          "max_discount_percent": 0.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 0.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    },
+    {
+      "name": "no_time_remaining",
+      "input": {
+        "product_id": "P017",
+        "category": "beverage",
+        "original_price": 100.0,
+        "predicted_surplus_quantity": 8.0,
+        "current_remaining_quantity": 10.0,
+        "prepared_quantity": 60.0,
+        "minutes_until_closing": 0,
+        "historical_demand": 60.0,
+        "recent_sales_velocity": 10.0,
+        "max_discount_percent": 40.0,
+        "minimum_selling_price": null
+      },
+      "intelligent_discount_engine": {
+        "product_id": "P017",
+        "category": "beverage",
+        "original_price": 100.0,
+        "recommended_discount_percent": 0.0,
+        "discounted_price": 100.0,
+        "discount_amount_per_unit": 0.0,
+        "explanation": "No selling time remains before closing; no discount is recommended. Discount: 0.0%. Price: PKR 100.00 -> PKR 100.00 (PKR 0.00 off per unit).",
+        "main_factors": [
+          {
+            "name": "surplus_pressure",
+            "value": 1.0,
+            "weight": 0.45,
+            "contribution": 0.45,
+            "description": "Surplus pressure: 10 of 10 reference units (100%) are expected to remain unsold without a discount"
+          },
+          {
+            "name": "sales_velocity_gap",
+            "value": 1.0,
+            "weight": 0.15,
+            "contribution": 0.15,
+            "description": "Sales velocity gap: recent velocity 10 units/hour does not cover the stock at risk in the remaining time (100% gap)"
+          },
+          {
+            "name": "time_urgency",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Time urgency: 0 minutes remain before closing"
+          },
+          {
+            "name": "historical_demand_softness",
+            "value": 0.0,
+            "weight": 0.2,
+            "contribution": 0.0,
+            "description": "Historical demand softness: demand 60 units/day against 10 reference units (0% softness)"
+          }
+        ],
+        "warnings": [
+          "No selling time remains before closing; no discount is recommended."
+        ],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "rule_based_engine"
+      },
+      "flat_30_baseline": {
+        "product_id": "P017",
+        "category": "beverage",
+        "original_price": 100.0,
+        "recommended_discount_percent": 0.0,
+        "discounted_price": 100.0,
+        "discount_amount_per_unit": 0.0,
+        "explanation": "Flat 30% baseline: No selling time remains before closing; no discount is recommended. Discount: 0.0%. Price: PKR 100.00 -> PKR 100.00.",
+        "main_factors": [],
+        "warnings": [
+          "No selling time remains before closing; no discount is recommended."
+        ],
+        "constraints": {
+          "max_discount_percent": 40.0,
+          "minimum_selling_price": null,
+          "effective_max_discount_percent": 40.0,
+          "price_floor_binding": false
+        },
+        "strategy": "flat_30_baseline"
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic simulation only; no real restaurant transactions are used.",
+    "No product costs, waste disposal costs, staff costs or taxes are modelled.",
+    "Revenue is not profit.",
+    "Demand response is an assumed curve, not measured customer behaviour.",
+    "The engine is rule-based, not a trained machine-learning model."
+  ]
+}
