@@ -38,7 +38,8 @@ CPU only.
    XGBoost. The best model by validation score is saved. The same split and seed are used
    for all three.
 4. **Rule-based recommendations.** Discount rules are plain, readable logic based on
-   predicted surplus, shelf life and time left. Each suggestion carries a short explanation.
+   predicted surplus, observed remaining stock, time to closing, historical demand, recent
+   sales velocity and merchant limits. Each suggestion carries a short explanation.
 5. **Safe API.** Pydantic validates inputs. Errors return safe messages. File size and type
    are checked for image uploads. The API works without a trained model and returns a clear
    error if the artifact is missing.

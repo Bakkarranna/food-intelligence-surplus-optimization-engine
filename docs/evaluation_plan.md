@@ -37,7 +37,14 @@ Rules are deterministic logic. Evaluation checks that:
 
 - each rule gives the expected discount for test inputs,
 - each suggestion includes a readable explanation,
-- discount limits are respected.
+- discount limits and price floors are respected,
+- both strategies run on identical synthetic scenarios in simulation,
+- the simulation reports sell-through, units sold, unsold units, gross and discounted
+  revenue, recovered revenue, average discount and revenue per available unit,
+- sensitivity analysis tests different demand-response assumptions.
+
+These are synthetic simulation checks, not real-world sales validation. Revenue is not
+profit. See [docs/discount_evaluation.md](discount_evaluation.md).
 
 ## Image classification (secondary)
 
