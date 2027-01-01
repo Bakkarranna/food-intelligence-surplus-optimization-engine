@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
@@ -144,13 +144,23 @@ def parse_merchant_observation(
         raise ValueError("Invalid merchant observation: " + "; ".join(details)) from exc
 
 
+PredictionSource = Literal["model_inference", "deterministic_sold_out"]
+
+
 class PredictionResult(BaseModel):
-    """Surplus model output and model identification for one observation."""
+    """Surplus output and source identification for one observation."""
 
     model_config = ConfigDict(frozen=True)
 
     predicted_surplus_quantity: float = Field(ge=0)
     current_remaining_quantity: float = Field(ge=0)
+    prediction_source: PredictionSource = Field(
+        description=(
+            "model_inference when the Task 002 model produced the prediction; "
+            "deterministic_sold_out when zero remaining stock was handled by rule "
+            "without loading or calling the model."
+        )
+    )
     target_column: str
     model_name: str
     model_version: str

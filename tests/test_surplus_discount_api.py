@@ -97,6 +97,7 @@ def test_api_success_with_actual_trained_model(actual_service):
     assert response.status_code == 200
     assert "X-Request-ID" in response.headers
     body = response.json()
+    assert body["prediction"]["prediction_source"] == "model_inference"
     assert body["prediction"]["model_name"] == "surplus_predictor"
     assert body["prediction"]["target_column"] == "final_leftover_quantity"
     assert 0 <= body["prediction"]["predicted_surplus_quantity"] <= 45
@@ -153,8 +154,34 @@ def test_api_zero_remaining_stock_success_with_stub_model():
     assert response.status_code == 200
     body = response.json()
     assert body["prediction"]["predicted_surplus_quantity"] == 0.0
+    assert body["prediction"]["prediction_source"] == "deterministic_sold_out"
     assert body["recommendation"]["recommended_discount_percent"] == 0.0
+    assert body["recommendation"]["discounted_price"] == 40.0
     assert any("sold out" in warning.lower() for warning in body["recommendation"]["warnings"])
+
+
+def test_api_sold_out_response_works_with_missing_model_artifact(tmp_path):
+    get_settings.cache_clear()
+    app = create_app()
+    missing_artifacts_service = SurplusDiscountService.from_artifacts(tmp_path, version="v1")
+    app.dependency_overrides[get_surplus_discount_service] = lambda: missing_artifacts_service
+    client = TestClient(app)
+    response = client.post(ENDPOINT, json=observation_payload(current_remaining_quantity=0))
+    assert response.status_code == 200
+    body = response.json()
+    assert body["prediction"]["prediction_source"] == "deterministic_sold_out"
+    assert body["prediction"]["predicted_surplus_quantity"] == 0.0
+
+
+def test_api_positive_stock_with_missing_model_artifact_returns_503(tmp_path):
+    get_settings.cache_clear()
+    app = create_app()
+    missing_artifacts_service = SurplusDiscountService.from_artifacts(tmp_path, version="v1")
+    app.dependency_overrides[get_surplus_discount_service] = lambda: missing_artifacts_service
+    client = TestClient(app)
+    response = client.post(ENDPOINT, json=observation_payload())
+    assert response.status_code == 503
+    assert "not found" in response.json()["detail"]
 
 
 def test_api_minimum_price_and_max_discount_constraints():

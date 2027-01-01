@@ -39,7 +39,11 @@ from training.surplus_discount_service.schemas import (
     MerchantObservationInput,
     parse_merchant_observation,
 )
-from training.surplus_discount_service.service import SurplusDiscountService
+from training.surplus_discount_service.service import (
+    DETERMINISTIC_SOLD_OUT_SOURCE,
+    MODEL_INFERENCE_SOURCE,
+    SurplusDiscountService,
+)
 from training.surplus_predictor.generator import PRODUCT_CATALOG, ProductSpec
 from training.surplus_predictor.models import predict_surplus
 from training.surplus_predictor.schema import FEATURE_COLUMNS
@@ -212,6 +216,10 @@ def run_integrated_evaluation(
     warning_count = 0
     prediction_mismatches = 0
     recommendation_mismatches = 0
+    model_inference_count = 0
+    deterministic_sold_out_count = 0
+    deterministic_sold_out_comparisons = 0
+    deterministic_sold_out_mismatches = 0
     successful_responses: list[tuple[dict[str, Any], MerchantObservationInput, IntegratedRecommendationResponse]] = []
 
     for scenario, observation in observations:
@@ -264,15 +272,29 @@ def run_integrated_evaluation(
         if abs(recommendation.discounted_price - expected_price) > 0.011:
             price_formula_violations += 1
 
-        # Compare with the standalone Task 002 and Task 003 components directly.
-        standalone_prediction = _standalone_prediction(service, observation)
-        if abs(standalone_prediction - prediction.predicted_surplus_quantity) > 1e-9:
-            prediction_mismatches += 1
-        standalone_recommendation = _standalone_recommendation(
-            observation, standalone_prediction
-        )
-        if standalone_recommendation.model_dump() != recommendation.model_dump():
-            recommendation_mismatches += 1
+        if prediction.prediction_source == DETERMINISTIC_SOLD_OUT_SOURCE:
+            deterministic_sold_out_count += 1
+            deterministic_sold_out_comparisons += 1
+            # Deterministic rule: zero stock must give zero surplus and the same
+            # recommendation as the standalone Task 003 engine with zero surplus.
+            expected_recommendation = _standalone_recommendation(observation, 0.0)
+            if (
+                prediction.predicted_surplus_quantity != 0.0
+                or observation.current_remaining_quantity != 0
+                or expected_recommendation.model_dump() != recommendation.model_dump()
+            ):
+                deterministic_sold_out_mismatches += 1
+        elif prediction.prediction_source == MODEL_INFERENCE_SOURCE:
+            model_inference_count += 1
+            # Compare with the standalone Task 002 and Task 003 components directly.
+            standalone_prediction = _standalone_prediction(service, observation)
+            if abs(standalone_prediction - prediction.predicted_surplus_quantity) > 1e-9:
+                prediction_mismatches += 1
+            standalone_recommendation = _standalone_recommendation(
+                observation, standalone_prediction
+            )
+            if standalone_recommendation.model_dump() != recommendation.model_dump():
+                recommendation_mismatches += 1
 
     # Reproducibility check on up to 25 successful observations.
     # The Random Forest artifact uses n_jobs=-1, so tree sums can differ by a few
@@ -283,6 +305,7 @@ def run_integrated_evaluation(
     prediction_mismatches = 0
     recommendation_repeat_mismatches = 0
     exact_serialization_mismatches = 0
+    max_prediction_abs_difference = 0.0
     for _scenario, observation, response in successful_responses[:25]:
         reproducibility_checked += 1
         repeated = service.recommend(observation)
@@ -290,13 +313,12 @@ def run_integrated_evaluation(
             exact_serialization_mismatches += 1
         if repeated.recommendation.model_dump() != response.recommendation.model_dump():
             recommendation_repeat_mismatches += 1
-        if (
-            abs(
-                repeated.prediction.predicted_surplus_quantity
-                - response.prediction.predicted_surplus_quantity
-            )
-            > prediction_tolerance
-        ):
+        difference = abs(
+            repeated.prediction.predicted_surplus_quantity
+            - response.prediction.predicted_surplus_quantity
+        )
+        max_prediction_abs_difference = max(max_prediction_abs_difference, difference)
+        if difference > prediction_tolerance:
             prediction_mismatches += 1
 
     base_observation = observations[0][1].model_dump(mode="json")
@@ -338,7 +360,8 @@ def run_integrated_evaluation(
         "pipeline": {
             "steps": [
                 "Validate merchant observation",
-                "Build Task 002 feature row",
+                "If current_remaining_quantity is 0: deterministic sold-out rule (no model call)",
+                "Otherwise build Task 002 feature row",
                 "Predict final_leftover_quantity with Task 002 model",
                 "Validate predicted surplus against current remaining stock",
                 "Map prediction and merchant fields to Task 003 RecommendationInput",
@@ -349,8 +372,12 @@ def run_integrated_evaluation(
         },
         "pipeline_results": {
             "successful_requests": success_count,
+            "model_inference_requests": model_inference_count,
+            "deterministic_sold_out_requests": deterministic_sold_out_count,
             "contradictory_predictions": contradiction_count,
             "other_prediction_errors": other_error_count,
+            "deterministic_sold_out_rule_checks": deterministic_sold_out_comparisons,
+            "deterministic_sold_out_rule_violations": deterministic_sold_out_mismatches,
             "success_rate": round(success_count / scenario_count, 6) if scenario_count else 0.0,
             "prediction_mean_units": round(statistics.fmean(predicted_values), 4)
             if predicted_values
@@ -377,20 +404,27 @@ def run_integrated_evaluation(
         },
         "component_comparison": {
             "description": (
-                "Integrated service output compared with direct calls to the "
-                "standalone Task 002 predictor and Task 003 recommender on the same inputs."
+                "Model-inference responses compared with direct calls to the standalone "
+                "Task 002 predictor and Task 003 recommender on the same inputs. "
+                "Deterministic sold-out responses compared with the standalone Task 003 "
+                "recommender given zero predicted surplus (no model call)."
             ),
-            "successful_requests_compared": success_count,
+            "model_inference_requests_compared": model_inference_count,
             "prediction_mismatches": prediction_mismatches,
             "recommendation_mismatches": recommendation_mismatches,
+            "deterministic_sold_out_requests_compared": deterministic_sold_out_comparisons,
+            "deterministic_sold_out_mismatches": deterministic_sold_out_mismatches,
         },
         "failure_cases": {
             "contradictory_prediction_count": contradiction_count,
             "other_prediction_error_count": other_error_count,
             "examples": error_examples,
             "note": (
-                "Contradictory predictions are not clipped. The service returns an explicit "
-                "validation error when predicted surplus exceeds current remaining stock."
+                "Zero remaining stock is handled by a deterministic business rule "
+                "(deterministic_sold_out) before any model call. For positive remaining "
+                "stock, contradictory predictions are not clipped. The service returns an "
+                "explicit validation error when predicted surplus exceeds current remaining "
+                "stock."
             ),
         },
         "invalid_input_checks": {
@@ -402,14 +436,17 @@ def run_integrated_evaluation(
             "checked_requests": reproducibility_checked,
             "prediction_tolerance": prediction_tolerance,
             "prediction_mismatches_beyond_tolerance": prediction_mismatches,
+            "max_prediction_abs_difference": max_prediction_abs_difference,
             "recommendation_mismatches": recommendation_repeat_mismatches,
             "exact_serialization_mismatches": exact_serialization_mismatches,
             "reproducible": (
                 prediction_mismatches == 0 and recommendation_repeat_mismatches == 0
             ),
             "note": (
-                "The Random Forest artifact uses n_jobs=-1. Repeated predictions can differ "
-                "by about 1e-14 from tree-sum order. Recommendations are identical."
+                "The Random Forest artifact uses n_jobs=-1. Repeated predictions of the "
+                "same row can differ in the last floating-point bits (about 1e-14) from "
+                "parallel tree-sum order. Predictions are not rounded. The numerical "
+                "tolerance is 1e-9 and recommendations match exactly."
             ),
         },
         "execution_time_ms": {
@@ -425,6 +462,7 @@ def run_integrated_evaluation(
                 "scenario_id": scenario["scenario_id"],
                 "profile": scenario["profile"],
                 "predicted_surplus_quantity": response.prediction.predicted_surplus_quantity,
+                "prediction_source": response.prediction.prediction_source,
                 "recommended_discount_percent": response.recommendation.recommended_discount_percent,
                 "discounted_price": response.recommendation.discounted_price,
                 "warnings": response.recommendation.warnings,
@@ -435,7 +473,8 @@ def run_integrated_evaluation(
             "Synthetic scenarios and synthetic-trained model only.",
             "Not validated in real restaurants.",
             "Revenue and profit are not evaluated here.",
-            "Prediction contradictions are reported as failures, not hidden or clipped.",
+            "Contradictory predictions for positive stock are reported as failures, not hidden or clipped.",
+            "Zero remaining stock uses a deterministic rule and does not call the ML model.",
         ],
     }
     if report_path is not None:

@@ -82,6 +82,7 @@ Response (HTTP 200):
   "prediction": {
     "predicted_surplus_quantity": 32.8067775280275,
     "current_remaining_quantity": 45.0,
+    "prediction_source": "model_inference",
     "target_column": "final_leftover_quantity",
     "model_name": "surplus_predictor",
     "model_version": "v1",
@@ -141,16 +142,39 @@ Response (HTTP 200):
 
 The response also has an `X-Request-ID` header. The recommendation strategy is
 `rule_based_engine`, not a trained model. The prediction comes from the saved
-`random_forest` Task 002 artifact.
+`random_forest` Task 002 artifact and is marked `prediction_source =
+"model_inference"`.
+
+### Sold-out request
+
+When `current_remaining_quantity` is `0`, the service does not load or call the
+model. It returns `prediction_source = "deterministic_sold_out"`, zero predicted
+surplus and a sold-out recommendation with zero discount, zero discount amount and
+the original price. This works even if the model artifact is missing. The prediction
+block looks like this:
+
+```json
+{
+  "predicted_surplus_quantity": 0.0,
+  "current_remaining_quantity": 0.0,
+  "prediction_source": "deterministic_sold_out",
+  "target_column": "final_leftover_quantity",
+  "model_name": "not_invoked",
+  "model_version": "v1",
+  "selected_model": "deterministic_sold_out",
+  "data_source": "deterministic_business_rule",
+  "data_notice": "Deterministic business rule: zero remaining stock means zero surplus. The ML model was not loaded or called for this request."
+}
+```
 
 ## Error responses
 
 | Status | When | Example detail |
 | --- | --- | --- |
 | 422 | Request body fails Pydantic validation. | `detail` list with field errors. |
-| 422 | Predicted surplus exceeds current remaining stock. | `Predicted surplus 100.0000 exceeds current remaining stock 45.0000...` |
+| 422 | Predicted surplus exceeds current remaining stock (positive stock only). | `Predicted surplus 100.0000 exceeds current remaining stock 45.0000...` |
 | 422 | Model prediction is not finite or is negative. | `Surplus model returned a non-finite prediction` |
-| 503 | Model artifact or metadata is missing. | `Surplus model artifact not found at ... Train the model first with: python training/train_surplus_models.py` |
+| 503 | Model artifact or metadata is missing for a positive-stock request. Sold-out requests still return 200. | `Surplus model artifact not found at ... Train the model first with: python training/train_surplus_models.py` |
 | 503 | Model artifact cannot be loaded or metadata does not match the Task 002 feature schema. | `Surplus model artifact error: ...` |
 
 The service never clips a contradictory prediction. It returns an explicit error.

@@ -27,7 +27,12 @@ It does not change the Task 002 or Task 003 reports.
 
 ## Rules
 
-- No training runs during requests. The API reads an existing artifact.
+- No training runs during requests. The API reads an existing artifact lazily on
+  the first positive-stock request.
+- Zero remaining stock uses a deterministic sold-out rule
+  (`prediction_source = "deterministic_sold_out"`) with zero predicted surplus and
+  no model load or call. Positive stock uses the model
+  (`prediction_source = "model_inference"`).
 - Predicted surplus maps to `predicted_surplus_quantity`. It is never added to
   current remaining stock.
 - Target columns (`final_leftover_quantity`, `final_sold_quantity`) are never

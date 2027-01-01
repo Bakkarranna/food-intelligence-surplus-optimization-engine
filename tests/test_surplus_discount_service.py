@@ -61,8 +61,10 @@ class StubModel:
     def __init__(self, prediction: float) -> None:
         self.prediction = prediction
         self.last_columns: list[str] | None = None
+        self.call_count = 0
 
     def predict(self, frame: pd.DataFrame) -> np.ndarray:
+        self.call_count += 1
         self.last_columns = list(frame.columns)
         return np.full(len(frame), self.prediction, dtype=float)
 
@@ -111,6 +113,7 @@ def test_actual_model_service_end_to_end(actual_service, trained_model_artifacts
     observation = MerchantObservationInput.model_validate(observation_data())
     response = actual_service.recommend(observation)
 
+    assert response.prediction.prediction_source == "model_inference"
     assert response.prediction.model_name == "surplus_predictor"
     assert response.prediction.model_version == version
     assert response.prediction.selected_model == selected_model
@@ -181,21 +184,66 @@ def test_stub_model_receives_only_task002_feature_columns():
 
 
 def test_stub_model_prediction_above_remaining_is_rejected():
-    service, _model = stub_service(46.0)
+    service, model = stub_service(46.0)
     observation = MerchantObservationInput.model_validate(observation_data())
     with pytest.raises(ContradictoryPredictionError, match="exceeds current remaining stock"):
         service.recommend(observation)
+    assert model.call_count == 1
 
 
 def test_stub_model_zero_remaining_stock_gives_sold_out_recommendation():
-    service, _model = stub_service(0.0)
+    service, model = stub_service(0.5)
     observation = MerchantObservationInput.model_validate(
         observation_data(current_remaining_quantity=0)
     )
     response = service.recommend(observation)
     assert response.prediction.predicted_surplus_quantity == 0.0
+    assert response.prediction.prediction_source == "deterministic_sold_out"
+    assert model.call_count == 0
     assert response.recommendation.recommended_discount_percent == 0.0
+    assert response.recommendation.discounted_price == observation.original_price
+    assert response.recommendation.discount_amount_per_unit == 0.0
+    assert response.recommendation.explanation
     assert any("sold out" in warning.lower() for warning in response.recommendation.warnings)
+
+
+def test_zero_stock_does_not_invoke_model_even_with_positive_prediction_stub():
+    service, model = stub_service(30.0)
+    observation = MerchantObservationInput.model_validate(
+        observation_data(current_remaining_quantity=0)
+    )
+    assert service.predict_surplus(observation) == 0.0
+    response = service.recommend(observation)
+    assert response.prediction.prediction_source == "deterministic_sold_out"
+    assert model.call_count == 0
+
+
+def test_missing_model_artifact_does_not_block_sold_out_handling(tmp_path):
+    service = SurplusDiscountService.from_artifacts(tmp_path, version="v1")
+    observation = MerchantObservationInput.model_validate(
+        observation_data(current_remaining_quantity=0)
+    )
+    response = service.recommend(observation)
+    assert response.prediction.predicted_surplus_quantity == 0.0
+    assert response.prediction.prediction_source == "deterministic_sold_out"
+    assert response.prediction.model_name == "not_invoked"
+    assert response.recommendation.recommended_discount_percent == 0.0
+
+
+def test_missing_model_artifact_still_fails_positive_stock(tmp_path):
+    service = SurplusDiscountService.from_artifacts(tmp_path, version="v1")
+    observation = MerchantObservationInput.model_validate(observation_data())
+    with pytest.raises(ModelArtifactNotFoundError):
+        service.recommend(observation)
+
+
+def test_positive_stock_invokes_model_and_reports_model_inference():
+    service, model = stub_service(10.0)
+    observation = MerchantObservationInput.model_validate(observation_data())
+    response = service.recommend(observation)
+    assert model.call_count == 1
+    assert response.prediction.prediction_source == "model_inference"
+    assert response.prediction.predicted_surplus_quantity == 10.0
 
 
 def test_stub_model_zero_minutes_until_closing_gives_no_discount():

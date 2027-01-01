@@ -11,9 +11,14 @@ validation has been done.
 ```text
 Merchant observation (JSON)
   -> Pydantic validation (MerchantObservationInput)
-  -> Task 002 feature row (exact FEATURE_COLUMNS, no target columns)
-  -> Task 002 predict_surplus(model, feature_row)
-  -> prediction checks: finite, non-negative, not above remaining stock
+  -> current_remaining_quantity == 0?
+       yes -> deterministic sold-out rule (no model load or call)
+              predicted_surplus_quantity = 0
+              prediction_source = "deterministic_sold_out"
+       no  -> Task 002 feature row (exact FEATURE_COLUMNS, no target columns)
+              -> Task 002 predict_surplus(model, feature_row)
+              -> prediction checks: finite, non-negative, not above remaining stock
+              -> prediction_source = "model_inference"
   -> Task 003 RecommendationInput
   -> Task 003 recommend_discount(...)
   -> combined prediction + recommendation response
@@ -29,8 +34,9 @@ The service is in `training/surplus_discount_service/`. The API route is in
 - **Task 003 recommender:** `training/discount_recommender/engine.py`. The service
   calls the existing `recommend_discount` function. It does not copy or change
   discount rules.
-- **Service layer:** validates merchant input, builds the Task 002 row, loads the
-  model artifact once, checks the prediction, maps fields to Task 003 and returns a
+- **Service layer:** validates merchant input, handles zero remaining stock with a
+  deterministic sold-out rule, otherwise loads the Task 002 artifact lazily, builds
+  the Task 002 row, checks the prediction, maps fields to Task 003 and returns a
   combined response.
 - **API layer:** `POST /api/v1/surplus-discount/recommend` calls the service and
   turns service errors into safe HTTP errors.
@@ -79,32 +85,51 @@ Validation happens in layers:
    quantities, invalid prices, bad discount limits, a price floor above the
    original price, remaining stock above prepared stock, and times that do not
    match `minutes_until_closing`. The API returns HTTP 422.
-2. The model loader checks that the artifact and metadata exist and that metadata
-   features and target match the current Task 002 schema. Missing artifact returns
-   HTTP 503. Invalid artifact metadata or an unreadable artifact returns HTTP 503.
-3. The service checks the prediction. Non-finite or negative predictions are
-   rejected (HTTP 422). A prediction above current remaining stock raises
-   `ContradictoryPredictionError` (HTTP 422). The service never clips a
-   contradictory prediction to hide it.
-4. Task 003 validates `RecommendationInput` and enforces merchant maximum
+2. If remaining stock is zero, the deterministic sold-out path runs before the
+   model is loaded. It returns `prediction_source = "deterministic_sold_out"`, zero
+   predicted surplus and a Task 003 sold-out recommendation (zero discount, zero
+   discount amount, original price). This works even if the model artifact is
+   missing.
+3. For positive remaining stock, the model loader checks that the artifact and
+   metadata exist and that metadata features and target match the current Task 002
+   schema. Missing artifact returns HTTP 503. Invalid artifact metadata or an
+   unreadable artifact returns HTTP 503.
+4. For positive remaining stock, the service checks the prediction. Non-finite or
+   negative predictions are rejected (HTTP 422). A prediction above current
+   remaining stock raises `ContradictoryPredictionError` (HTTP 422). The service
+   never clips a contradictory prediction to hide it.
+5. Task 003 validates `RecommendationInput` and enforces merchant maximum
    discount and minimum selling price constraints.
+
+## Prediction source
+
+`prediction.prediction_source` identifies how predicted surplus was produced:
+
+- `model_inference`: the Task 002 model was loaded and called.
+- `deterministic_sold_out`: zero remaining stock was handled by business rule. The
+  model was not loaded or called. `model_name` is `not_invoked`, `selected_model`
+  is `deterministic_sold_out` and `data_source` is `deterministic_business_rule`.
 
 ## Model loading and reproducibility
 
 - The model artifact is `<MODEL_DIR>/surplus/<SURPLUS_MODEL_VERSION>/model.joblib`
   with `metadata.json` beside it.
-- The API loads and caches the service on first use. It does not train a model
-  during a request.
+- The API creates and caches the service on first use. The service loads the model
+  artifact lazily on the first request with positive remaining stock. It does not
+  load or train a model during a sold-out request.
 - If the artifact is missing, the API returns a clear error telling the operator
   to run `python training/train_surplus_models.py`.
 - No model binaries or generated datasets are committed to git.
 - Task 002 training and task selection are unchanged. The integrated evaluation
   compares the service output with direct Task 002 and Task 003 calls.
 
-## Known limitation: sold-out rows
+## Sold-out handling
 
-In the synthetic evaluation, the Random Forest artifact predicts a very small
-positive leftover (about 0.01 to 0.14 units) for some rows where current remaining
-stock is zero. The service rejects these rows as contradictory predictions instead
-of clipping them. This lowers the simulated success rate. See
+In the first Task 004 evaluation, the Random Forest artifact predicted a very small
+positive leftover (about 0.01 to 0.14 units) for the 20 `sold_out` rows where
+current remaining stock is zero. Those predictions are not valid for a sold-out
+product. The service now detects zero remaining stock before loading or calling the
+model and returns a deterministic sold-out result: zero predicted surplus, zero
+discount and zero discount amount. Positive-stock behavior is unchanged, and
+contradictory positive-stock predictions are still rejected, not clipped. See
 [integrated_pipeline_evaluation.md](integrated_pipeline_evaluation.md).

@@ -19,21 +19,46 @@ python -m training.surplus_discount_service.evaluation --scenarios 160
 
 The evaluation:
 
-1. Trains or loads the versioned Task 002 artifact, then loads it through the
-   service. The local run used `artifacts/models/surplus/v1/` with the
-   `random_forest` artifact.
+1. Loads the versioned Task 002 artifact lazily through the service. The local run
+   used `artifacts/models/surplus/v1/` with the `random_forest` artifact.
 2. Builds 160 synthetic merchant observations from the Task 003 scenario profiles,
    using product shelf life and closing time from the synthetic product catalog.
-   Dates and times are synthetic.
-3. Calls the real service for each observation. The service builds the Task 002
-   feature row, calls `predict_surplus`, checks the prediction, maps fields to
-   Task 003 and calls `recommend_discount`.
-4. Compares each successful integrated result with direct calls to the standalone
-   Task 002 and Task 003 functions on the same inputs.
+   Dates and times are synthetic. Scenario generation, seed and profiles are
+   unchanged from the first Task 004 run.
+3. Calls the real service for each observation. For `current_remaining_quantity ==
+   0`, the service uses the deterministic sold-out rule and does not load or call
+   the model. Otherwise it builds the Task 002 feature row, calls `predict_surplus`,
+   checks the prediction, maps fields to Task 003 and calls `recommend_discount`.
+4. Checks every response by its `prediction_source`:
+   - `model_inference`: compares with direct Task 002 and Task 003 calls on the same
+     inputs.
+   - `deterministic_sold_out`: checks zero predicted surplus and compares the
+     recommendation with the standalone Task 003 engine given zero predicted surplus.
 5. Runs 15 invalid-input cases and checks that all are rejected.
 6. Repeats 25 successful requests to check reproducibility.
 7. Measures service call time on the local Windows machine.
-8. Writes the JSON report and failure examples.
+8. Writes the JSON report.
+
+## Deterministic sold-out path
+
+The Task 002 Random Forest can predict a small positive leftover for rows where the
+observed remaining stock is zero. A sold-out product cannot have positive surplus, so
+zero remaining stock is handled before model loading or inference:
+
+- Detection: `current_remaining_quantity == 0` after input validation.
+- The model artifact is not loaded and `predict_surplus` is not called.
+- Response has `predicted_surplus_quantity = 0.0`.
+- Response has `prediction_source = "deterministic_sold_out"`.
+- Model fields identify that no model was used (`model_name = "not_invoked"`,
+  `selected_model = "deterministic_sold_out"`, `data_source =
+  "deterministic_business_rule"`).
+- Task 003 receives `predicted_surplus_quantity = 0` and
+  `current_remaining_quantity = 0`. It returns zero discount, zero discount amount
+  and the original price, with a sold-out warning and explanation.
+
+For positive remaining stock, the normal ML path is unchanged. A positive-stock
+prediction above remaining stock is still rejected as a contradictory prediction and
+is never clipped.
 
 ## Results (160 synthetic scenarios, seed 42)
 
@@ -41,40 +66,36 @@ The evaluation:
 
 | Metric | Result |
 | --- | --- |
-| Successful requests | 140 / 160 (87.5%) |
-| Contradictory predictions rejected | 20 |
-| Other prediction errors | 0 |
-| Mean predicted surplus | 17.61 units |
-| Predicted surplus range | 0.0146 to 69.128 units |
-| Mean recommended discount | 14.195% |
+| Total scenarios | 160 |
+| Successful requests | 160 / 160 (100%) |
+| Model-inference requests | 140 |
+| Deterministic sold-out requests | 20 |
+| Other rejected scenarios (contradictory or prediction errors) | 0 |
+| Deterministic sold-out rule checks | 20 / 20 passed |
+| Mean predicted surplus | 15.41 units |
+| Predicted surplus range | 0.0 to 69.128 units |
+| Mean recommended discount | 12.421% |
 | Discount range | 0.0% to 38.5% |
-| Discounted price range | PKR 23.17 to PKR 573.30 |
-| Total warnings | 20 |
-| Scenarios with a merchant price floor | 51 |
+| Discounted price range | PKR 23.17 to PKR 650.00 |
+| Total warnings | 41 |
+| Scenarios with a merchant price floor | 56 |
 | Price-floor violations | 0 |
 | Scenarios where the price floor was binding | 14 |
 | Maximum-discount violations | 0 |
 | Price formula violations | 0 |
 
-### Failure cases
-
-All 20 failures were `sold_out` profile scenarios where current remaining stock is
-zero. The Random Forest artifact predicted a small positive leftover (about 0.01
-to 0.14 units) for these rows. The service rejected each one as a contradictory
-prediction because predicted surplus cannot exceed zero remaining stock. The
-service did not clip these outputs.
-
-This is a real weakness of using the current Task 002 model output directly for a
-sold-out observation. A future separate prediction endpoint or a retrained model
-could handle this case explicitly, but that is outside this task. The failure is
-reported honestly and lowers the integrated success rate to 87.5%.
+The 160 successes are verified, not assumed. Each response is counted by its
+`prediction_source`, and every success is checked against either the standalone
+model/engine or the deterministic rule. All 20 deterministic sold-out checks passed;
+all 140 model-inference comparisons matched.
 
 ### Component comparison
 
-For all 140 successful requests:
-
-- Prediction mismatches against direct Task 002 calls: **0**.
-- Recommendation mismatches against direct Task 003 calls: **0**.
+- Model-inference requests compared with direct Task 002 and Task 003 calls: **140**.
+  - Prediction mismatches: **0**.
+  - Recommendation mismatches: **0**.
+- Deterministic sold-out requests compared with Task 003 given zero surplus: **20**.
+  - Mismatches: **0**.
 
 The integration layer does not change the intended behavior of either component.
 
@@ -93,29 +114,33 @@ invalid time format, missing `product_id`, and an extra target field
 
 - Recommendation mismatches: **0**.
 - Prediction mismatches beyond tolerance `1e-9`: **0**.
-- Exact serialization mismatches: **13**. These come from tiny floating-point
-  differences (about `1e-14`) in Random Forest tree sums because the artifact uses
-  `n_jobs=-1`.
-- Reproducible under the stated tolerance: **true**.
+- Maximum absolute prediction difference: **7.11e-15**.
+- Exact serialization mismatches: **7**.
+
+The exact serialization mismatches are ordinary floating-point variation. The Random
+Forest artifact uses `n_jobs=-1`, so parallel tree sums can differ in the last
+floating-point bits for the same row (observed differences are about `1e-15`). The
+service does not round model predictions and does not change model behavior.
+Predictions are compared with a numerical tolerance of `1e-9`. Recommendation outputs
+match exactly in every repeat. Reproducible under the stated tolerance: **true**.
 
 ### Execution time
 
-Measured for the full service call (prediction plus recommendation) on the local
-machine:
+Measured for the full service call on the local machine:
 
-| Set | Count | Mean | Median | p95 | Max |
-| --- | --- | --- | --- | --- | --- |
-| All requests | 160 | 244.885 ms | 197.38 ms | 412.886 ms | 981.271 ms |
-| Successful requests | 140 | 251.0 ms | 200.086 ms | 414.741 ms | 981.271 ms |
+| Set | Count | Mean | Median | p95 | Max | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| All requests | 160 | 184.06 ms | 186.959 ms | 282.65 ms | 833.163 ms | 29.45 s |
+| Successful requests | 160 | 184.06 ms | 186.959 ms | 282.65 ms | 833.163 ms | 29.45 s |
 
-Total time for all 160 calls was about 39.18 seconds. Latency varies by machine
-and load.
+Sold-out requests skip the model call and are faster. Latency varies by machine and
+load.
 
 ## Limitations
 
 - Synthetic scenarios and a synthetic-trained model only.
-- The served `sold_out` rows show that the model can predict a small positive
-  leftover when remaining stock is zero. The pipeline rejects these predictions.
+- Zero remaining stock uses a fixed business rule (zero surplus, zero discount). This
+  is correct by definition, but it does not test model behavior for those rows.
 - No revenue or profit evaluation is part of this integrated report.
 - No real merchant data, owner interviews or real-world validation exist yet.
 - The integrated report does not tune the model, weights or simulation to get
