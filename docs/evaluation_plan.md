@@ -46,6 +46,21 @@ Rules are deterministic logic. Evaluation checks that:
 These are synthetic simulation checks, not real-world sales validation. Revenue is not
 profit. See [docs/discount_evaluation.md](discount_evaluation.md).
 
+## Integrated pipeline
+
+Evaluation of the combined Task 002 and Task 003 service checks:
+
+- prediction and recommendation outputs match direct standalone calls,
+- merchant discount limits and price-floor constraints are respected,
+- contradictory predictions above remaining stock are rejected, not clipped,
+- invalid inputs are rejected,
+- repeated requests give stable recommendations,
+- execution time is measured and reported on the local machine.
+
+See [docs/integrated_pipeline_evaluation.md](integrated_pipeline_evaluation.md) and
+`evaluation/reports/integrated_pipeline_evaluation.json`. These are synthetic checks,
+not real-world validation.
+
 ## Image classification (secondary)
 
 - Top-1 and top-3 accuracy on a held-out split, per class.

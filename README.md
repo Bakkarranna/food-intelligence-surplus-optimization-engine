@@ -23,10 +23,10 @@ as a secondary feature.
 
 | # | Function | Priority | State |
 | --- | --- | --- | --- |
-| 1 | Surplus inventory prediction (Linear Regression, Random Forest, XGBoost; best model chosen by validation score) | Primary | Baseline experiment done on synthetic data; API endpoint not started |
-| 2 | Explainable rule-based discount recommendation | Primary | Engine, constraints, simulation and evaluation done on synthetic scenarios; API endpoint not started |
-| 3 | FastAPI service and Streamlit merchant demo | Supporting | Foundation only (`/health`) |
-| 4 | Testing, golden dataset evaluation, structured logging, reproducible reports | Supporting | Foundation only |
+| 1 | Surplus inventory prediction (Linear Regression, Random Forest, XGBoost; best model chosen by validation score) | Primary | Baseline experiment and integrated inference endpoint done on synthetic data; separate prediction endpoint not started |
+| 2 | Explainable rule-based discount recommendation | Primary | Engine, constraints, simulation, evaluation and integrated endpoint done on synthetic scenarios; separate discount endpoint not started |
+| 3 | FastAPI service and Streamlit merchant demo | Supporting | `/health` and integrated `/api/v1/surplus-discount/recommend` endpoint; Streamlit demo not started |
+| 4 | Testing, golden dataset evaluation, structured logging, reproducible reports | Supporting | Core tests and synthetic reports done; golden dataset not started |
 | 5 | Food image classification (PyTorch MobileNetV2) | Secondary | Not started |
 
 **Out of scope:** LLM, RAG, payments, delivery, customer accounts, loyalty programs and
@@ -96,6 +96,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Health check: `GET http://127.0.0.1:8000/health`
 
+Integrated endpoint: `POST http://127.0.0.1:8000/api/v1/surplus-discount/recommend`
+
 Each response has an `X-Request-ID` header. Each request writes one JSON log line with
 `request_id`, `method`, `path`, `status_code`, `latency_ms`, `model_version` and
 `confidence`. Uploaded images and personal data are never logged.
@@ -144,6 +146,22 @@ See [docs/discount_recommendation_methodology.md](docs/discount_recommendation_m
 [docs/discount_simulation_assumptions.md](docs/discount_simulation_assumptions.md) and
 [docs/discount_evaluation.md](docs/discount_evaluation.md).
 
+## Integrated surplus and discount pipeline
+
+`training/surplus_discount_service/` connects the Task 002 predictor and the Task 003
+engine. It validates merchant input, predicts surplus, checks the prediction against
+remaining stock and returns a combined explanation and recommendation through
+`POST /api/v1/surplus-discount/recommend`.
+
+```bash
+python -m training.surplus_discount_service.evaluation --scenarios 160
+```
+
+Report: `evaluation/reports/integrated_pipeline_evaluation.json` (synthetic scenarios
+and synthetic-trained model only). See [docs/integrated_pipeline_methodology.md](docs/integrated_pipeline_methodology.md),
+[docs/api_usage.md](docs/api_usage.md) and
+[docs/integrated_pipeline_evaluation.md](docs/integrated_pipeline_evaluation.md).
+
 ## Google Colab
 
 Training notebooks will run on Colab (CPU or T4). The saved model artifacts are copied back
@@ -158,5 +176,8 @@ to `artifacts/models/` for local CPU inference. No Colab-specific code is needed
 - [Discount recommendation methodology](docs/discount_recommendation_methodology.md)
 - [Discount simulation assumptions](docs/discount_simulation_assumptions.md)
 - [Discount evaluation report](docs/discount_evaluation.md)
-- [Discount integration interface (planned)](docs/discount_integration_interface.md)
+- [Discount integration interface](docs/discount_integration_interface.md)
+- [Integrated pipeline methodology](docs/integrated_pipeline_methodology.md)
+- [API usage](docs/api_usage.md)
+- [Integrated pipeline evaluation](docs/integrated_pipeline_evaluation.md)
 - [Development roadmap](docs/roadmap.md)

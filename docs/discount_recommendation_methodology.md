@@ -159,9 +159,11 @@ baseline only and is not a trained model.
 
 ## 8. Integration with Task 002
 
-Integration is not implemented yet. See
-`docs/discount_integration_interface.md` for the exact field mapping and required
-adapters.
+Integration with Task 002 is implemented in Task 004 through
+`training/surplus_discount_service/` and the endpoint
+`POST /api/v1/surplus-discount/recommend`. See
+`docs/integrated_pipeline_methodology.md` for the implemented flow and
+`docs/discount_integration_interface.md` for the field mapping.
 
 ## 9. Assumptions and limits
 

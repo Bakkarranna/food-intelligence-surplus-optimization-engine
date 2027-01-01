@@ -10,6 +10,8 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.logging_config import configure_logging, get_logger
+from app.surplus_discount_api import register_exception_handlers
+from app.surplus_discount_api import router as surplus_discount_router
 
 REQUEST_ID_HEADER = "X-Request-ID"
 
@@ -71,6 +73,9 @@ def create_app() -> FastAPI:
             "version": settings.app_version,
             "environment": settings.app_env,
         }
+
+    register_exception_handlers(application)
+    application.include_router(surplus_discount_router)
 
     return application
 

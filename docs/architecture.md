@@ -43,22 +43,28 @@ CPU only.
 5. **Safe API.** Pydantic validates inputs. Errors return safe messages. File size and type
    are checked for image uploads. The API works without a trained model and returns a clear
    error if the artifact is missing.
-6. **Structured logging.** One JSON log line per request with request ID, model version,
+6. **Integration service.** `training/surplus_discount_service/` validates the merchant
+   observation, builds the Task 002 feature row, calls `predict_surplus`, checks the
+   prediction against current remaining stock, then calls Task 003
+   `recommend_discount`. It caches the loaded model artifact and never trains during a
+   request. Target columns are rejected and contradictory predictions return an error.
+7. **Structured logging.** One JSON log line per request with request ID, model version,
    latency and confidence. No image content or personal data in logs.
 
-## Planned API endpoints
+## API endpoints
 
 | Method | Path | Purpose | State |
 | --- | --- | --- | --- |
 | GET | `/health` | Service status and version | Implemented |
-| POST | `/predict/surplus` | Predicted surplus for a sale period | Planned |
-| POST | `/recommend/discount` | Discount suggestion with explanation | Planned |
+| POST | `/api/v1/surplus-discount/recommend` | Integrated surplus prediction and discount recommendation | Implemented (synthetic model; separate endpoints not built) |
+| POST | `/predict/surplus` | Predicted surplus only for a sale period | Planned |
+| POST | `/recommend/discount` | Discount suggestion only with explanation | Planned |
 | POST | `/classify` | Food type from an image (secondary) | Planned |
 
 ## Repository layout
 
-- `app/` — FastAPI service, config, logging.
-- `training/` — model training scripts.
+- `app/` — FastAPI service, config, logging and integrated endpoint route.
+- `training/` — model training scripts and the `surplus_discount_service/` integration layer.
 - `data/` — data notes and generators (datasets ignored).
 - `evaluation/` — evaluation scripts and reports.
 - `streamlit_app/` — merchant demo UI.
