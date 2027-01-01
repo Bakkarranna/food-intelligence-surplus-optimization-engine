@@ -1,0 +1,25 @@
+# Web API and UI
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6,<3.0
+streamlit>=1.32
+
+# Logging
+structlog>=24.1
+
+# Data and surplus prediction
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+xgboost>=2.0
+joblib>=1.3
+
+# Image classification (secondary feature)
+torch>=2.2,<3.0
+torchvision>=0.17,<1.0
+opencv-python-headless>=4.9
+pillow>=10.0
+
+# Experiment tracking (used by training scripts)
+mlflow>=2.13,<4.0

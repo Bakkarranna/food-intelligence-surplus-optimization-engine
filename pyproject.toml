@@ -1,0 +1,27 @@
+[project]
+name = "food-intelligence-surplus-optimization-engine"
+version = "0.1.0"
+description = "Food surplus prediction and explainable discount recommendations for small food businesses in Faisalabad, Pakistan."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Bakkarranna" }]
+
+# Runtime dependencies live in requirements.txt so that Google Colab and plain
+# pip environments can install them without building this package.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*" = ["E402", "F401"]

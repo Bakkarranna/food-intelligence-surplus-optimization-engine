@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter / Colab checkpoints
+.ipynb_checkpoints/
+
+# MLflow local tracking data
+mlruns/
+mlartifacts/
+
+# Datasets and uploaded images are never committed
+data/raw/
+data/processed/
+data/uploads/
+*.parquet
+
+# Model weights and binary artifacts are never committed
+*.pt
+*.pth
+*.onnx
+*.pkl
+*.joblib
+artifacts/models/*/
+!artifacts/models/.gitkeep
+
+# Logs and OS / editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
