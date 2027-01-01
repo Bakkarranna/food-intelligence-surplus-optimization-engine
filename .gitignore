@@ -36,6 +36,7 @@ data/uploads/
 *.joblib
 artifacts/models/*/
 !artifacts/models/.gitkeep
+artifacts/figures/
 
 # Logs and OS / editor files
 *.log

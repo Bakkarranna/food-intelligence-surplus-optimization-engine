@@ -1,0 +1,89 @@
+{
+  "data_source": "synthetic",
+  "data_notice": "Synthetic data - demonstration only. Not real-world validation.",
+  "seed": 42,
+  "version": "v1",
+  "split_fraction": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "split": {
+    "train_rows": 5588,
+    "validation_rows": 1188,
+    "test_rows": 1232,
+    "train_dates": [
+      "2025-01-01",
+      "2025-05-07"
+    ],
+    "validation_dates": [
+      "2025-05-08",
+      "2025-06-03"
+    ],
+    "test_dates": [
+      "2025-06-04",
+      "2025-07-01"
+    ]
+  },
+  "selected_model": "random_forest",
+  "selection_metric": "mae",
+  "model_rank_by_validation": [
+    "random_forest",
+    "xgboost",
+    "linear_regression"
+  ],
+  "validation_metrics": {
+    "analytical_progress_inverse": {
+      "mae": 2.2267,
+      "rmse": 3.1298,
+      "r2": 0.9176,
+      "row_count": 1188
+    },
+    "baseline_same_weekday_last_week": {
+      "mae": 9.5236,
+      "rmse": 13.7015,
+      "r2": -0.5784,
+      "row_count": 1188
+    },
+    "linear_regression": {
+      "mae": 3.0217,
+      "rmse": 4.5102,
+      "r2": 0.829,
+      "row_count": 1188
+    },
+    "random_forest": {
+      "mae": 2.3489,
+      "rmse": 3.4616,
+      "r2": 0.8993,
+      "row_count": 1188
+    },
+    "xgboost": {
+      "mae": 2.3558,
+      "rmse": 3.5209,
+      "r2": 0.8958,
+      "row_count": 1188
+    }
+  },
+  "test_metrics": {
+    "analytical_progress_inverse": {
+      "mae": 2.268,
+      "rmse": 3.204,
+      "r2": 0.9077,
+      "row_count": 1232
+    },
+    "baseline_same_weekday_last_week": {
+      "mae": 8.7744,
+      "rmse": 12.9291,
+      "r2": -0.5029,
+      "row_count": 1232
+    },
+    "selected_model": {
+      "mae": 2.3152,
+      "rmse": 3.3323,
+      "r2": 0.9002,
+      "row_count": 1232
+    }
+  },
+  "artifact_path": "D:\\Downloads\\food-intelligence-surplus-optimization-engine\\artifacts\\models\\surplus\\v1\\model.joblib",
+  "metadata_path": "D:\\Downloads\\food-intelligence-surplus-optimization-engine\\artifacts\\models\\surplus\\v1\\metadata.json"
+}

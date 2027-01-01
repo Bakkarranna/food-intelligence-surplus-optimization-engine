@@ -5,8 +5,8 @@ Order follows instructor feedback: surplus prediction and discount recommendatio
 | Phase | Work | State |
 | --- | --- | --- |
 | 0 | Repository initialization, docs, CI, base API, logging | Done |
-| 1 | Synthetic surplus data generator with documented assumptions | Planned |
-| 2 | Surplus model training (Linear Regression, Random Forest, XGBoost), validation-based selection, versioned artifacts, MLflow | Planned |
+| 1 | Synthetic surplus data generator with documented assumptions | Done (synthetic data only) |
+| 2 | Surplus model training (Linear Regression, Random Forest, XGBoost), validation-based selection, versioned artifacts, MLflow | Done (synthetic baseline experiment) |
 | 3 | Surplus prediction endpoint with input validation and structured logs | Planned |
 | 4 | Explainable rule-based discount recommendation and endpoint | Planned |
 | 5 | Streamlit merchant demo: review, accept, edit or reject suggestions | Planned |

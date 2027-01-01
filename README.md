@@ -23,7 +23,7 @@ as a secondary feature.
 
 | # | Function | Priority | State |
 | --- | --- | --- | --- |
-| 1 | Surplus inventory prediction (Linear Regression, Random Forest, XGBoost; best model chosen by validation score) | Primary | Not started |
+| 1 | Surplus inventory prediction (Linear Regression, Random Forest, XGBoost; best model chosen by validation score) | Primary | Baseline experiment done on synthetic data; API endpoint not started |
 | 2 | Explainable rule-based discount recommendation | Primary | Not started |
 | 3 | FastAPI service and Streamlit merchant demo | Supporting | Foundation only (`/health`) |
 | 4 | Testing, golden dataset evaluation, structured logging, reproducible reports | Supporting | Foundation only |
@@ -112,6 +112,20 @@ pytest -q
 ```bash
 docker compose up --build
 ```
+
+## Synthetic data and surplus experiment
+
+```bash
+python training/generate_synthetic_surplus_data.py   # writes data/processed/ (ignored)
+python training/train_surplus_models.py              # writes artifact + metrics report
+python -m training.surplus_predictor.stability       # validation-only stability report
+python -m training.surplus_predictor.explore         # writes exploration figures (ignored)
+```
+
+See [docs/data_dictionary.md](docs/data_dictionary.md),
+[docs/synthetic_data_assumptions.md](docs/synthetic_data_assumptions.md),
+[docs/surplus_prediction_experiment.md](docs/surplus_prediction_experiment.md) and
+[docs/surplus_baseline_audit.md](docs/surplus_baseline_audit.md).
 
 ## Google Colab
 
